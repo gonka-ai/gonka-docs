@@ -1,4 +1,4 @@
-# Setting up your chain 
+# Set up a Gonka host 
 
 **Host** (**hardware provider** or **node**) contributes computational resources to the network and is rewarded based on the amount and quality of resources they provide.
 

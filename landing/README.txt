@@ -14,6 +14,9 @@ Changes made in this repository on top of the delivered export:
   root-relative.
 - developers/ and hosts/ carry the same bridge-pause banner as the homepage;
   links to removed homepage sections (#free-inference, #gnk) were updated.
+- zh/index.html is the Chinese translation of the homepage (served at
+  /landing/zh/ in preview, /zh/ when live). Footers link to the disclaimer
+  and the other language.
 - No WGNK contract address is shown anywhere while the bridge is paused.
 - Published by buildtools/build-landing.py (see LANDING_BASE in
   .github/workflows/deploy.yml). SHA256SUMS.txt reflects the files as

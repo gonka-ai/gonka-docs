@@ -17,6 +17,15 @@ Changes made in this repository on top of the delivered export:
 - zh/index.html is the Chinese translation of the homepage (served at
   /landing/zh/ in preview, /zh/ when live). Footers link to the disclaimer
   and the other language.
+- Design follows TheSoul's delivery: graphics scripts lost when the staff draft
+  was saved from a browser are restored (hero, cards, network figures, flow,
+  broker-section graphic, host-steps rail), plus the phone menu, the
+  full-screen hero and the dotted horizon after the partner logos. The staff
+  draft decides text and which sections are shown.
+- Newsletter sits inside the hero; its field and button take the size of the
+  two main hero buttons. The form is not connected to a provider yet.
+- Footer links follow the current gonka.ai landing footer, plus TheSoul's
+  Contribute column.
 - No WGNK contract address is shown anywhere while the bridge is paused.
 - Published by buildtools/build-landing.py (see LANDING_BASE in
   .github/workflows/deploy.yml). SHA256SUMS.txt reflects the files as

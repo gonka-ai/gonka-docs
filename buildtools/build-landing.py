@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""Publish the static Astro landing (landing/) into the MkDocs output.
+"""Publish the static landing (landing/) into the MkDocs output.
 
-The files in landing/ are the verbatim export of the new landing and assume
-they are served from the site root: they reference "/assets/...", "/hosts",
-"/developers", "/" and so on. This script copies them into _publish/ under a
-configurable base path and rewrites those root-relative references so the
-landing can be previewed at a sub-path before it replaces the MkDocs landing.
+The files in landing/ are the export of the new gonka.ai landing (developed
+by TheSoul under governance proposal #63). They assume they are served from
+the site root: they reference "/assets/...", "/hosts", "/zh/", "/" and so on.
+This script copies them into _publish/ and, for the preview, rewrites those
+root-relative references onto a sub-path.
 
-    LANDING_BASE=/landing/   (default) -> preview at https://gonka.ai/landing/
-    LANDING_BASE=/           -> serve as the main landing at https://gonka.ai/
+    LANDING_BASE=/landing/  (default) preview at https://gonka.ai/landing/
+                            and /landing/zh/; / and /zh/ keep the MkDocs
+                            landing. Every page is noindex.
+    LANDING_BASE=/          live: landing/index.html replaces / and
+                            landing/zh/index.html replaces /zh/. The two
+                            homepages become indexable (canonical, hreflang,
+                            absolute og:image/og:url); /landing/* redirects to
+                            the new URLs. Other pages (the older /developers
+                            and /hosts) stay noindex until they are updated
+                            and linked from the homepage.
 
-In preview mode the pages keep their "noindex, nofollow" robots meta so the
-preview never shows up in search results. In root mode the noindex meta is
-removed so the landing can be indexed. The export's robots.txt is never
-published.
+Links to /docs/, /disclaimer/, /zh/disclaimer/ and absolute URLs are never
+rewritten, and <script> bodies are left alone. The export's robots.txt
+(Disallow: /) is never published.
 
-Links to documentation (/docs/...) and to absolute https:// URLs are left
-untouched. Run this AFTER both mkdocs builds: mkdocs --clean wipes its
-site_dir, so running it earlier would lose the copied files.
+Run this AFTER both mkdocs builds: mkdocs --clean wipes its site_dir.
 """
 from __future__ import annotations
 
@@ -27,117 +32,166 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "landing"
 PUBLISH = ROOT / "_publish"
+SITE = "https://gonka.ai"
 
 # Files in landing/ that are packaging notes, not part of the site.
 # robots.txt in the export is "Disallow: /" (demo-only); publishing it at the
 # root would block crawling of the whole site, docs included.
 SKIP = {"README.txt", "SHA256SUMS.txt", "robots.txt"}
 
-# Top-level paths owned by the landing (regex fragments). Only references
-# starting with one of these (or "/" alone, or "/#anchor") are rebased.
-# "/zh/" is the Chinese landing; "/zh/disclaimer/" stays a MkDocs page.
-OWNED = (
-    r"assets/", r"developers", r"hosts", r"favicon\.svg", r"og\.png",
-    r"zh/(?!disclaimer)",
-)
+# Marks a preview directory written by this script, so a rerun only ever
+# deletes its own output.
+MARKER = ".landing-preview"
 
-# A root-relative reference: an opening quote or "(" followed by "/" and then
-# either an owned path, an anchor, or the closing delimiter (bare "/").
-# The quote may also be HTML-escaped (&quot;), e.g. inside inline style or
-# data-* attributes.
+# Preview base: one lowercase path segment that MkDocs does not use.
+BASE_RE = re.compile(r"^/[a-z0-9][a-z0-9-]*/$")
+RESERVED = {"docs", "zh", "assets", "images", "stylesheets", "search",
+            "developers", "hosts", "disclaimer", "javascripts"}
+
+# Homepages that become indexable in live mode.
+HOMEPAGES = {"index.html": "/", "zh/index.html": "/zh/"}
+
+# Top-level paths owned by the landing (regex fragments, boundary-anchored).
+# Only references starting with one of these, "/" alone or "/#anchor" are
+# rebased. "/zh/disclaimer/" stays a MkDocs page.
+_END = r"""(?=[/"'#?)&]|$)"""
+OWNED = (
+    r"assets/", r"developers" + _END, r"hosts" + _END,
+    r"favicon\.svg", r"og\.png", r"zh/(?!disclaimer)",
+)
+# A root-relative reference: an opening quote, "(" or &quot; followed by "/".
 REF = re.compile(
     r"""(?P<open>["'(]|&quot;)/(?P<rest>(?:%s)[^"')\s&]*|#[^"')\s&]*|(?=["')]|&quot;))"""
     % "|".join(OWNED)
 )
+# Script bodies (not the opening tag, whose src= must be rebased).
+SCRIPT = re.compile(r"(?<=<script)(\b[^>]*>)(.*?)(?=</script>)", re.S | re.I)
 
 # Robots meta in either attribute order (the pages are not consistent).
 NOINDEX = re.compile(
     r'<meta (?:name="robots" content="noindex, nofollow"'
     r'|content="noindex, nofollow" name="robots")\s*/?>\s*'
 )
-NOINDEX_TAG = '<meta name="robots" content="noindex, nofollow">' 
+NOINDEX_TAG = '<meta name="robots" content="noindex, nofollow">'
+OG_IMAGE = re.compile(r'content="/og\.png"')
 
-
-def normalize_base(base: str) -> str:
-    base = "/" + base.strip("/") + "/"
-    return "/" if base == "//" else base
-
-
-# Language alternates for search engines, added in live mode only.
 HREFLANG = (
-    '<link rel="alternate" hreflang="en" href="https://gonka.ai/">'
-    '<link rel="alternate" hreflang="zh" href="https://gonka.ai/zh/">'
-    '<link rel="alternate" hreflang="x-default" href="https://gonka.ai/">'
+    f'<link rel="alternate" hreflang="en" href="{SITE}/">'
+    f'<link rel="alternate" hreflang="zh" href="{SITE}/zh/">'
+    f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
 )
 
 
-def rewrite(text: str, base: str, preview: bool, rel: str = "") -> str:
-    if not preview and rel in {"index.html", "zh/index.html"}:
-        canonical = "https://gonka.ai/" + rel[: -len("index.html")]
-        text = text.replace(
-            "</head>", f'<link rel="canonical" href="{canonical}">{HREFLANG}</head>', 1
-        )
+def fail(msg: str) -> int:
+    print(f"build-landing: {msg}", file=sys.stderr)
+    return 1
+
+
+def resolve_base() -> str | None:
+    """Return "/" (live), a validated preview base, or None if invalid."""
+    raw = os.environ.get("LANDING_BASE", "").strip()
+    if raw in ("", "/landing/", "/landing"):
+        return "/landing/"  # unset or empty never means live
+    if raw == "/":
+        return "/"
+    base = raw if raw.endswith("/") else raw + "/"
+    if not BASE_RE.match(base) or base.strip("/") in RESERVED:
+        return None
+    return base
+
+
+def rebase(text: str, base: str) -> str:
+    """Rewrite root-relative references onto base, outside <script> bodies."""
+    sub = lambda s: REF.sub(lambda m: f"{m['open']}{base}{m['rest']}", s)
+    # split() yields: text, tag-rest, body, text, tag-rest, body, ...
+    parts = SCRIPT.split(text)
+    for i, part in enumerate(parts):
+        if i % 3 != 2:  # leave script bodies alone
+            parts[i] = sub(part)
+    return "".join(parts)
+
+
+def set_noindex(text: str) -> str:
+    if NOINDEX.search(text) or "<head>" not in text:
+        return text
+    return text.replace("<head>", "<head>" + NOINDEX_TAG, 1)
+
+
+def rewrite(text: str, rel: str, base: str) -> str:
     if base != "/":
-        text = REF.sub(lambda m: f"{m['open']}{base}{m['rest']}", text)
-    if not preview:
-        text = NOINDEX.sub("", text)
-    elif "<head>" in text and not NOINDEX.search(text):
-        text = text.replace("<head>", "<head>" + NOINDEX_TAG, 1)
-    return text
+        return set_noindex(rebase(text, base))
+    if rel not in HOMEPAGES:
+        return set_noindex(text)
+    url = SITE + HOMEPAGES[rel]
+    text = NOINDEX.sub("", text)
+    text = OG_IMAGE.sub(f'content="{SITE}/og.png"', text)
+    head = f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
+    return text.replace("</head>", head + HREFLANG + "</head>", 1)
 
 
 def main() -> int:
-    base = normalize_base(os.environ.get("LANDING_BASE", "/landing/"))
-    preview = base != "/"
+    base = resolve_base()
+    if base is None:
+        return fail(f"invalid LANDING_BASE {os.environ.get('LANDING_BASE')!r}: "
+                    "use / or a single unused path segment like /landing/")
+    live = base == "/"
     if not SRC.is_dir():
-        print(f"missing {SRC}", file=sys.stderr)
-        return 1
-    if not PUBLISH.is_dir():
-        print(f"missing {PUBLISH}; run the mkdocs builds first", file=sys.stderr)
-        return 1
+        return fail(f"missing {SRC}")
+    if not (PUBLISH / "index.html").is_file():
+        return fail(f"missing {PUBLISH}/index.html; run the mkdocs builds first")
 
-    dest = PUBLISH / base.strip("/") if preview else PUBLISH
-    if preview and dest.exists():
+    dest = PUBLISH if live else PUBLISH / base.strip("/")
+    if not live and dest.exists():
+        if not (dest / MARKER).is_file():
+            return fail(f"{dest} exists and was not written by this script")
         shutil.rmtree(dest)
 
-    count = 0
-    for src in sorted(SRC.rglob("*")):
-        if src.is_dir():
-            continue
-        rel = src.relative_to(SRC)
-        if rel.as_posix() in SKIP:
-            continue
+    files = [p for p in sorted(SRC.rglob("*"))
+             if p.is_file() and p.relative_to(SRC).as_posix() not in SKIP]
+
+    if live:
+        # The landing may replace the MkDocs homepages and favicon; anything
+        # else that already exists means a name clash with MkDocs output.
+        replaceable = set(HOMEPAGES) | {"favicon.svg"}
+        for src in files:
+            rel = src.relative_to(SRC).as_posix()
+            if (dest / rel).exists() and rel not in replaceable:
+                return fail(f"refusing to overwrite {dest / rel}")
+
+    for src in files:
+        rel = src.relative_to(SRC).as_posix()
         out = dest / rel
-        if not preview and out.exists() and rel.parts[0] != "assets":
-            # In root mode the landing replaces the MkDocs landing pages
-            # (index.html etc.); anything else colliding is unexpected.
-            if rel.as_posix() not in {"index.html", "zh/index.html", "favicon.svg"}:
-                print(f"refusing to overwrite {out}", file=sys.stderr)
-                return 1
         out.parent.mkdir(parents=True, exist_ok=True)
         if src.suffix in {".html", ".css"}:
             text = src.read_text(encoding="utf-8")
-            out.write_text(rewrite(text, base, preview, rel.as_posix()), encoding="utf-8")
+            if src.suffix == ".html":
+                text = rewrite(text, rel, base)
+            elif base != "/":
+                text = rebase(text, base)
+            out.write_text(text, encoding="utf-8")
         else:
             shutil.copy2(src, out)
-        count += 1
 
-    if not preview:
-        # Keep links to the old preview URL working after the switch.
+    if live:
+        # Keep links to the old preview URLs working after the switch.
         sys.path.insert(0, str(ROOT / "buildtools"))
         from importlib import import_module
         stub_html = import_module("generate-redirects").stub_html
-        for page in ("", "zh/", "hosts/", "developers/", "zh/hosts/", "zh/developers/"):
-            if page and not (SRC / page / "index.html").is_file():
-                continue
-            stub = PUBLISH / "landing" / page / "index.html"
-            stub.parent.mkdir(parents=True, exist_ok=True)
-            stub.write_text(stub_html("/" + page), encoding="utf-8")
+        for rel in [f.relative_to(SRC).as_posix() for f in files]:
+            if rel.endswith("index.html"):
+                page = rel[: -len("index.html")]
+                stub = PUBLISH / "landing" / page / "index.html"
+                stub.parent.mkdir(parents=True, exist_ok=True)
+                stub.write_text(stub_html("/" + page), encoding="utf-8")
+    else:
+        (dest / MARKER).write_text("written by buildtools/build-landing.py\n")
 
-    print(f"Landing: {count} files published at {base} ({'preview' if preview else 'live'})")
+    print(f"Landing: {len(files)} files published at {base} ({'live' if live else 'preview'})")
     return 0
 
 

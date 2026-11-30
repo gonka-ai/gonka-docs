@@ -91,6 +91,13 @@ jobs:
         run: mkdocs build -f mkdocs.docs.yml
       - name: Generate legacy-URL redirect stubs
         run: python3 ./buildtools/generate-redirects.py
+      # New static landing (landing/). Must run after both mkdocs builds.
+      # LANDING_BASE=/landing/ -> preview at gonka.ai/landing/ (noindex),
+      # MkDocs landing stays at /. Switch to "/" to make it the main landing.
+      - name: Publish new landing
+        env:
+          LANDING_BASE: /landing/
+        run: python3 ./buildtools/build-landing.py
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -20,3 +20,73 @@ extra:
 # nav is auto-generated at build time by buildtools/sync-docs-nav.py
 # from the single source of truth in mkdocs.yml (strips "Home",
 # remaps "Introduction" → index.md). Do not add nav here manually.
+
+nav:
+- Introduction: index.md
+- Learn:
+  - Glossary: glossary.md
+- Developer:
+  - Quickstart: developer/quickstart.md
+  - Run your own gateway: developer/gateway-developer-quickstart.md
+- Host:
+  - Get started:
+    - Quickstart: host/quickstart.md
+    - Hardware specifications: host/hardware-specifications.md
+    - Key management: host/key-management.md
+    - Collateral: host/collateral.md
+    - Genesis: host/genesis.md
+  - Operate:
+    - ML Node management: host/mlnode-management.md
+    - Validate ML Node: host/mlnode-validation.md
+    - Multiple nodes: host/multiple-nodes.md
+    - Edit public host info: host/host_info.md
+    - Network Node API: host/network-node-api.md
+    - High-availability devshard host: host/devshard-high-availability.md
+  - Models & benchmarks:
+    - Multi-Model PoC: host/multi_model_poc.md
+    - MiniMax-M2.7 bootstrap: host/minimax-bootstrap.md
+    - DeepSeek V4 Flash bootstrap: host/deepseek-bootstrap.md
+    - GLM-5.3-Flash bootstrap: host/glm-bootstrap.md
+    - Deployment benchmark: host/benchmark-to-choose-optimal-deployment-config-for-llms.md
+- Contributor:
+  - Bounty program: bounty-program.md
+  - Report a Vulnerability: report-vulnerability.md
+- Wallet:
+  - Create a Gonka account: wallet/create-account.md
+  - Wallet & transfer guide: wallet/wallet-and-transfer-guide.md
+  - Dashboard: wallet/dashboard.md
+  - Pricing: wallet/pricing.md
+  - Cross-chain transfers:
+    - Bridge via dashboard (UI guide): cross-chain-transfers/ethereum-bridge/dashboard.md
+    - Ethereum bridge:
+      - Overview: cross-chain-transfers/ethereum-bridge/overview.md
+      - Addresses and keys: cross-chain-transfers/ethereum-bridge/addresses-and-keys.md
+      - Bridge epoch update: cross-chain-transfers/ethereum-bridge/bridge-epoch-update.md
+      - Register a token: cross-chain-transfers/ethereum-bridge/register-token.md
+      - Deposit USDT (Ethereum → Gonka): cross-chain-transfers/ethereum-bridge/deposit-usdt.md
+      - Withdraw USDT (Gonka → Ethereum): cross-chain-transfers/ethereum-bridge/withdraw-usdt.md
+      - Deposit GNK (Gonka → Ethereum): cross-chain-transfers/ethereum-bridge/deposit-gnk.md
+      - Withdraw GNK (Ethereum → Gonka): cross-chain-transfers/ethereum-bridge/withdraw-gnk.md
+    - IBC:
+      - Withdraw USDT via Kava (Gonka → Ethereum): cross-chain-transfers/ibc/withdraw-usdt-via-kava.md
+    - Developer integration:
+      - Widget integration: cross-chain-transfers/widget-integration.md
+      - Dashboard & tracker integration: cross-chain-transfers/ethereum-bridge/tracker-integration.md
+- Governance:
+  - Transactions & Governance: governance/transactions-and-governance.md
+  - Voting on Proposals: governance/voting-on-proposals.md
+  - Creating Proposals: governance/creating-proposals.md
+  - Voting Power, Eligibility, Delegation: governance/voting-power-eligibility.md
+- Reference:
+  - Model licenses: model-licenses.md
+  - Dashboard maintainer memo v0.2.16 fee balance: dashboard-maintainer-memo-v0.2.16-fee.md
+  - Dashboard maintainer memo v0.2.16: dashboard-maintainer-memo-v0.2.16-h100.md
+  - Dashboard maintainer memo v0.2.15: dashboard-maintainer-memo-v0.2.15.md
+  - Dashboard maintainer memo v0.2.14: dashboard-maintainer-memo-v0.2.14.md
+  - Dashboard maintainer memo v0.2.13: dashboard-maintainer-memo-v0.2.13.md
+  - Errors: Errors.md
+- Resources:
+  - Network updates: network-updates.md
+  - FAQ: FAQ.md
+  - Get help: help.md
+  - Bounty program: bounty-program.md

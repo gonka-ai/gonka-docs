@@ -96,7 +96,7 @@ jobs:
       # MkDocs landing stays at /. Switch to "/" to make it the main landing.
       - name: Publish new landing
         env:
-          LANDING_BASE: /landing/
+          LANDING_BASE: /
         run: python3 ./buildtools/build-landing.py
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4

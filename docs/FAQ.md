@@ -1228,6 +1228,8 @@ If you intentionally serve public chain endpoints, add `export DISABLE_CHAIN_API
 
 To check node status without an external RPC port: `docker exec node wget -qO- http://localhost:26657/status | jq`.
 
+For firewall rules and ways to put DDoS protection in front of the node, see the [host protection guide (DDoS)](host/ddos-protection.md).
+
 ??? note "History: v0.2.8 proxy pre-release"
 
     A new proxy version is available with rate limiting and DDoS protection measures.

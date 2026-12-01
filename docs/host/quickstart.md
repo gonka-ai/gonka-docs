@@ -93,6 +93,8 @@ Each server used to deploy an ML Node should have:
 
 Gonka Network uses a proxy-based architecture to protect nodes from abuse and DDoS attacks. All public HTTP/HTTPS traffic MUST go through the proxy container. Direct exposure of Network Node or ML Node services is not secure.
 
+For firewall rules and ways to put DDoS protection in front of the node, see the [host protection guide (DDoS)](ddos-protection.md).
+
 !!! note "Publicly exposed ports"
 
     The following ports may be exposed to the public internet:

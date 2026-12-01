@@ -162,5 +162,5 @@ Cloudflare's standard proxy (Free, Pro and Business plans) supports a fixed list
 1. Write down the start and end time in UTC, the target address and the port.
 2. If the flood comes from a few addresses, drop them before connection tracking: `iptables -t raw -I PREROUTING -s <source address or subnet> -j DROP`. Ask your provider to block the same sources upstream.
 3. Open a ticket with your provider: ask them to filter the attack and to confirm the time window and ports.
-4. Post in Gonka Support: the times, your address, the source addresses, and whether it overlapped with PoC. This helps coordinate the response across hosts.
+4. Report the attack to the support agent run by Millcreek R&D, one of the teams contributing to Gonka: @TechSupportEngineerOps in Telegram. Send the start and end time, the port, your node address, the source addresses, and whether it overlapped with PoC. The agent collects reports from hosts and can share what other hosts are seeing and general recommendations.
 5. After the epoch ends, compare your PoC result and weight with the previous epoch.

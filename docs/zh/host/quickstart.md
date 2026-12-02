@@ -7,7 +7,7 @@
 - **网络节点** – 由两个节点组成的服务：一个**链节点**和一个**API节点**。此服务处理所有通信。**链节点**连接到区块链，而**API节点**管理用户请求。
 - **推理（ML）节点** – 一个在GPU上执行大语言模型（LLM）推理的服务。您至少需要一个**ML节点**才能加入网络。
 
-本指南描述了在同台机器上部署这两个服务的场景，每个主机拥有一个ML节点。服务以Docker容器形式部署。
+本指南描述了两种服务部署在同一台机器上的场景，每个主机拥有一个ML节点。服务以Docker容器形式部署。
 
 ??? note "实时演示 — 如何启动节点（主机快速入门）"
     通过快速入门启动节点的演示会话视频记录如下。视频中的某些步骤可能与以下说明不同，因为快速入门会根据社区反馈持续更新。请始终遵循书面快速入门——它反映了当前正确的流程。
@@ -104,7 +104,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
 
 !!! warning "警告：内部端口"
 
-    以下端口为仅限内部使用，严禁公开访问：
+    以下端口为仅内部使用，严禁公开访问：
 
     - 26657 - Tendermint RPC
     - 9100, 9200 — 网络节点内部 API
@@ -230,9 +230,9 @@ chmod +x inferenced
     账户密钥是您的主要高权限密钥。它在本地创建，永远不会存储在您的服务器上。
 
     - 授予所有其他密钥权限的主密钥
-    - 必须离线存储在安全的气隙机器上
+    - 必须离线存储在安全的隔离机器上
     - 仅用于授予权限和验证者注册
-    - 由助记词保护——如果丢失，所有访问将永久失效
+    - 由助记词保护——如果丢失，所有访问权限将永久丧失
 
 使用 `file` 密钥环后端创建您的账户密钥（在支持的系统上，您也可以使用 `os` 以获得更高的安全性）：
 
@@ -263,9 +263,9 @@ pyramid sweet dumb critic lamp various remove token talent drink announce tiny l
 !!! info "硬件钱包支持"
     **当前状态**：在网络启动时，硬件钱包尚不支持。
 
-    **目前**：请将您的账户密钥存储在安全的专用机器上，该机器应尽量减少互联网暴露并启用强加密。
+    **目前**：请将您的账户密钥存储在安全的专用机器上，该机器应尽量减少互联网暴露并使用强加密。
 
-    **重要**：无论未来是否采用硬件钱包，请始终将助记词作为备份。
+    **重要**：无论未来是否采用硬件钱包，都请始终将助记词作为备份。
 
 ### [服务器] 下载部署文件
 克隆包含基础部署脚本的仓库：
@@ -353,9 +353,9 @@ cp config.env.template config.env
 
 <!-- CONDITION START: data-show-when='["protocolHttps", "certMethodAuto", "cloudflare"]' -->
 ??? details "Cloudflare"
-    1) 打开 Cloudflare 仪表板。
+    1) 打开 Cloudflare 控制面板。
 
-2) 转到个人资料 → API 令牌。
+2) 进入个人资料 → API 令牌。
 
 3) 点击创建令牌。
 
@@ -413,7 +413,7 @@ cp config.env.template config.env
 
     **选项 B — 控制台**
 
-1) 创建仅限于您的托管区域的 IAM 策略（ChangeResourceRecordSets 和列表权限）。
+1) 创建仅限于您的托管区域的 IAM 策略（ChangeResourceRecordSets 和列出权限）。
 
 2) 创建具有编程访问权限的 IAM 用户。
 
@@ -447,7 +447,7 @@ cp config.env.template config.env
     ```
     **选项 B — 控制台**
 
-1) IAM 和管理员 → 服务账号 → 创建服务账号（例如：acme-dns）。
+1) IAM 和管理员 → 服务账号 → 创建服务账号（例如 acme-dns）。
 
 2) 为服务账号授予角色：DNS 管理员（`roles/dns.admin`）。
 
@@ -491,7 +491,7 @@ cp config.env.template config.env
     ```
     **选项 B — 门户**
 
-1) 转到 Microsoft Entra ID → 应用注册 → 新注册。复制应用程序（客户端）ID 和目录（租户）ID。
+1) 转到 Microsoft Entra ID → 应用注册 → 新注册。复制应用（客户端）ID 和目录（租户）ID。
 
 2) 转到证书和密钥 → 新客户端密钥。复制密钥值并设置 `AZURE_CLIENT_SECRET`。
 
@@ -542,7 +542,7 @@ source config.env
 
         有关当前的 PoC 集（MiniMax、DeepSeek、GLM-5.3-Flash），请参阅其他标签页和 [GLM-5.3-Flash 启动](./glm-bootstrap.md)。原始的 Kimi 启动记录在 [Kimi K2.6 启动](./kimi-bootstrap.md) 中。
 
-        对于 **Kimi K2.6** 在 Blackwell **4×B200 或 8×B200** 上，使用此 vLLM 参数集，并作为 **8×H200** 在相同布局下的参考（`tensor_parallel_size` 4 个专家并行分布在八个 GPU 上）。仅当您的堆栈或基准测试需要时才进行调整。
+        对于 **Kimi K2.6** 在 Blackwell **4×B200 或 8×B200** 上，使用此 vLLM 参数集，并作为 **8×H200** 在相同布局下的参考（`tensor_parallel_size` 4，专家并行跨八个 GPU）。仅在您的堆栈或基准测试需要时进行调整。
 
         仓库中的参考部署配置：`deploy/join/node-config-kimik26-B200.json`。
 
@@ -576,7 +576,7 @@ source config.env
         ]
         ```
 
-    在通过 API 注册或更新节点时，使用相同的 `"models"` 块；有关等效的 `curl` 示例，请参阅 [Kimi K2.6 启动](./kimi-bootstrap.md)。
+    注册或通过 API 更新节点时，使用相同的 `"models"` 块；有关等效的 `curl` 示例，请参阅 [Kimi K2.6 启动](./kimi-bootstrap.md)。
 
 === "Kimi — 8×H200"
 
@@ -1034,10 +1034,10 @@ source config.env
         ]
         ```
 
-有关最优部署配置的更多详细信息，请参阅 [此链接](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
+有关最优部署配置的更多详情，请参阅 [此链接](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
 
 !!! tip "Validate the deployment"
-    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML Node。使用与您部署的模型匹配的黄金参考（MiniMax-M2.7、DeepSeek V4 Flash 在 [`main`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)，或 GLM-5.3-Flash 在 [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)）。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**不是**主网模型。参见 [验证 ML Node 部署](./mlnode-validation.md)。
+    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML Node。使用与您部署的模型匹配的黄金参考（MiniMax-M2.7、DeepSeek V4 Flash 在 [`main`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)，或 GLM-5.3-Flash 在 [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)）。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**并非**主网模型。参见 [验证 ML Node 部署](./mlnode-validation.md)。
 
 ### [Server] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
 推理节点从 Hugging Face 下载模型权重。
@@ -1112,7 +1112,7 @@ docker compose up tmkms node -d --no-deps
     docker compose logs tmkms node -f
     ```
 
-    如果您看到链节点持续处理区块事件，则说明设置正常运行。
+    如果看到链节点持续处理区块事件，则说明设置正常运行。
 
 ??? note "关于共识密钥"
     - 由安全的 TMKMS 服务管理
@@ -1150,7 +1150,7 @@ printf '%s\n%s\n' "$KEYRING_PASSWORD" "$KEYRING_PASSWORD" | inferenced keys add 
     不要运行此命令两次。
     ML操作密钥（热密钥）每个服务器仅生成一次，必须在重启后保留。
 
-    - 如果您意外删除或重新初始化，请遵循FAQ中的恢复说明："[我删除了热密钥](https://gonka.ai/FAQ/#i-deleted-the-warm-key)"。
+    - 如果意外删除或重新初始化，请遵循FAQ中的恢复说明："[我删除了热密钥](https://gonka.ai/FAQ/#i-deleted-the-warm-key)"。
     - 重启节点时，请完全跳过此步骤——密钥已生成并持久存储在API容器内。
 
 **示例输出：**
@@ -1201,7 +1201,7 @@ Account balance: 0
 
     当账户有余额但链上交易序列仍为 `0` 时，可能发生这种情况。
 
-如果上述命令因该错误失败，您可以在您的**本地机器**上检查账户余额和序列：
+如果上述命令因该错误失败，您可以在**本地机器**上检查账户余额和序列：
 
     ```bash
     ./inferenced query auth account <YOUR_COLD_ADDRESS> \
@@ -1388,7 +1388,7 @@ http://node2.gonka.ai:8000/v2/accounts/<your-gonka-cold-address>
 http://node2.gonka.ai:8000/v1/epochs/current/participants
 ```
 
-您可以[在 MLNode 上自行模拟计算证明](https://gonka.ai/FAQ/#how-to-simulate-proof-of-compute-poc)，以确保在链上开始 PoC 阶段时一切正常。
+您可以[在 MLNode 上自行模拟计算证明](https://gonka.ai/FAQ/#how-to-simulate-proof-of-compute-poc)，以确保在链上开始 PoC 阶段时一切正常运行。
 
 您可以在该阶段之前关闭服务器，并在下一次计算证明开始前重新启动。
 要跟踪下一次计算证明会话何时开始，请查看此处的[仪表板](https://gonka.ai/wallet/dashboard/)：
@@ -1400,7 +1400,7 @@ http://node2.gonka.ai:8000/dashboard/gonka/validator
 ```bash
 curl http://<PUBLIC_IP>:8000/chain-rpc/status
 ```
-在服务器上，您可以使用私有端点（从容器内部访问，或如果 26657 绑定到 localhost）。
+在服务器上，您可以使用私有端点（从容器内部或如果 26657 绑定到 localhost）。
 ```bash
 curl http://0.0.0.0:26657/status
 ```

@@ -94,6 +94,17 @@ jobs:
       # New static landing (landing/). Must run after both mkdocs builds.
       # LANDING_BASE=/landing/ -> preview at gonka.ai/landing/ (noindex),
       # MkDocs landing stays at /. Switch to "/" to make it the main landing.
+      # The embed key is a repository secret, not a file in git. Without it the
+      # landing keeps the baked snapshot.
+      - name: Write landing embed key
+        env:
+          GONKA_EMBED_KEY: ${{ secrets.GONKA_EMBED_KEY }}
+        run: |
+          if [ -n "${GONKA_EMBED_KEY}" ]; then
+            printf "window.GONKA_EMBED_KEY = '%s';\n" "$GONKA_EMBED_KEY" > landing/assets/embed-config.js
+          else
+            echo "GONKA_EMBED_KEY is not set; the landing keeps its baked snapshot."
+          fi
       - name: Publish new landing
         env:
           LANDING_BASE: /

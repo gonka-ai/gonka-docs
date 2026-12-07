@@ -33,7 +33,7 @@ The protocol supports **governance-approved** models for inference and Proof of 
 |----------|------|
 | `MiniMaxAI/MiniMax-M2.7` | **MiniMax M2.7** — base model (since proposal 78 / epoch 308) |
 | `deepseek-ai/DeepSeek-V4-Flash-0731` | **DeepSeek V4 Flash** — PoC model (since proposal 94 / epoch 360). Coefficient is in `poc_params`. |
-| `zai-org/GLM-5.3-Flash` | **GLM-5.3-Flash** — active PoC model since epoch 395 ([proposal 101](../network-updates.md#proposal-101)). `penalty_start_epoch` 394. Coefficient 0.62 is in `poc_params`. |
+| `zai-org/GLM-5.3-Flash` | **GLM-5.3-Flash** — active PoC model since epoch 395 ([proposal 101](../network-updates.md#proposal-101)). `penalty_start_epoch` 394. The coefficient is dynamic; its allowed range is in `poc_params`. |
 
 !!! tip "Authoritative model list (governance API)"
     Approved models can change between releases or epochs. **Before you edit `node-config.json`,** call the governance API and use each returned object’s `"id"` as the key under `"models"`:
@@ -46,7 +46,7 @@ You typically run **one model per ML Node** in `node-config.json`.
 
 Governance listing (`GET /v1/governance/models`, `poc_params.models`) is the approved catalog for every model. A model's coefficient only produces consensus weight if that group is eligible: voting power that meets `v_min` and `w_threshold`. Miss/refuse penalties apply only to eligible groups. A listed model with no voting power is a bootstrap candidate on the next PoC — switching `node-config` alone does not restore consensus weight. Check `poc_params` and the epoch’s `confirmation_weight_scales`. From **v0.2.16**, `weight_scale_factor` on `poc_params.models` is empty. The coefficient already included in reward weight is `effective_coefficient` on that epoch's `confirmation_weight_scales`. See [Multi-Model PoC](./multi_model_poc.md).
 
-Live serving is a separate check: `/v1/epochs/current/participants`. `moonshotai/Kimi-K2.6` and `zai-org/GLM-5.2-FP8` remain in the governance catalog but were removed from `poc_params` by [proposal 101](../network-updates.md#proposal-101) — they are not PoC models. GLM-5.3-Flash has been an active PoC group since epoch 395 (`penalty_start_epoch` 394); see [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
+Live serving is a separate check: `/v1/epochs/current/participants`. `moonshotai/Kimi-K2.6` and `zai-org/GLM-5.2-FP8` were removed from `poc_params` by [proposal 101](../network-updates.md#proposal-101) and are not PoC models. GLM-5.3-Flash has been an active PoC group since epoch 395 (`penalty_start_epoch` 394); see [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
 
 !!! note "If you will not run every approved model"
     Multi-model PoC tracks participation **per model**. For an **eligible** model you do not run, use on-chain **delegation** or **refusal**. Regular miss/refuse penalties apply only to eligible groups. A listed model with no voting power is a bootstrap candidate; `refuse` is not required and is not a bootstrap participation mode. Delegation/refusal is **not** required to bring a node online—you use the same **Account (cold) key** as in [Grant Permissions to ML Operational Key](#33-local-machine-grant-permissions-to-ml-operational-key), **after** registration and verification. Copy-paste commands are at the end: [Optional: PoC delegation and refusal](#optional-poc-delegation-and-refusal). For strategy and penalties, read [Multi-Model PoC — Host Operations Guide](./multi_model_poc.md). For GLM-5.3-Flash (penalties from epoch 394), see [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
@@ -271,22 +271,14 @@ pyramid sweet dumb critic lamp various remove token talent drink announce tiny l
 Clone the repository with the base deploy scripts:
 
 ```bash
-git clone https://github.com/gonka-ai/gonka.git -b main && \
+git clone https://github.com/gonka-ai/gonka.git -b deploy/mlnode-4.0.0-sigma3 && \
 cd gonka/deploy/join
 ```
 
-!!! note "MLNode image on `main`"
-    `main` pins MLNode `ghcr.io/gonka-ai/mlnode:3.0.16` in `docker-compose.mlnode.yml` and ships the MiniMax M2.7 and DeepSeek V4 Flash `node-config-*.json` files. If the host is still on CUDA 12.9, use the `3.0.16-cu129` tag (noted in the same compose file).
+!!! note "MLNode image and node configs"
+    The [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) branch pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3` in `docker-compose.mlnode.yml` and ships the `node-config-*.json` files for all three PoC models: MiniMax M2.7, DeepSeek V4 Flash, and GLM-5.3-Flash. If the NVIDIA driver on the host is older than 580 (CUDA 12.x), use the `4.0.0-sigma3-cu12` tag noted in the same compose file.
 
-!!! warning "GLM-5.3-Flash and MLNode 3.1.0"
-    GLM-5.3-Flash requires **vLLM 0.28**, a **CUDA 13** driver (580+), and image `ghcr.io/gonka-ai/mlnode:3.1.0-vllm-0.28.0`. Do not use `3.0.17` for GLM. Clone [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/deploy/join) for the shipped `node-config-glm53flash-*.json` files ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)):
-
-    ```bash
-    git clone https://github.com/gonka-ai/gonka.git -b feat/glm-5-3-flash-release && \
-    cd gonka/deploy/join
-    ```
-
-    Set `POC_BATCH_SIZE_DEFAULT` to 8 on 8×H100, 16 on H200, 32 on B200/B300. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`. See [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
+    `POC_BATCH_SIZE_DEFAULT` defaults to 32. For GLM-5.3-Flash set it to 16 on 8×H100 and on H200; for DeepSeek V4 Flash set it to 16 on 4×H100. Preset-specific images, batch sizes, and environment variables are listed in [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/docs/mlnode-configs.md) on the same branch.
 
 And copy `config` file template:
 ```
@@ -533,114 +525,44 @@ source config.env
 ### [Server] Edit Inference Node Description for the Server
 
 !!! note
-    Pick the tab that matches the model and GPU class you will serve. Confirm the model is in `GET /v1/governance/models`. Eligibility (voting power, `confirmation_weight_scales`) and live serving (`/v1/epochs/current/participants`) are separate from that catalog. `moonshotai/Kimi-K2.6` and `zai-org/GLM-5.2-FP8` are not PoC models after [proposal 101](../network-updates.md#proposal-101). The governance makes decisions on adding or modifying supported models. For details on how model governance works and how to propose new models, see the [Transactions and Governance Guide](https://gonka.ai/governance/transactions-and-governance/).
-
-=== "Kimi — 4×B200 / 8×B200 (and 8×H200 reference class)"
-
-    !!! warning "Not a PoC model (proposal 101)"
-        `moonshotai/Kimi-K2.6` was removed from `poc_params.models` by [proposal 101](../network-updates.md#proposal-101). It remains in `GET /v1/governance/models` (inference catalog) but switching to it does not earn PoC consensus weight. These args are the last known deploy shape.
-
-        For the current PoC set (MiniMax, DeepSeek, GLM-5.3-Flash), see the other tabs and [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md). The original Kimi bootstrap record is in [Kimi K2.6 Bootstrap](./kimi-bootstrap.md).
-
-    Use this vLLM argument set for **Kimi K2.6** on Blackwell **4×B200 or 8×B200**, and as the reference for **8×H200** on the same layout (`tensor_parallel_size` 4 with expert parallelism across eight GPUs). Adjust only if your stack or benchmarking requires it.
-
-    Reference deploy config in the repo: `deploy/join/node-config-kimik26-B200.json`.
-
-    !!! note "edit node-config.json"
-        ```
-        [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "moonshotai/Kimi-K2.6": {
-                        "args": [
-                            "--tensor-parallel-size", "4",
-                            "--enable-expert-parallel",
-                            "--trust-remote-code",
-                            "--mm-encoder-tp-mode", "data",
-                            "--tool-call-parser", "kimi_k2",
-                            "--reasoning-parser", "kimi_k2",
-                            "--attention-backend", "FLASHINFER_MLA",
-                            "--disable-custom-all-reduce",
-                            "--gpu-memory-utilization", "0.95",
-                            "--max-num-seqs", "128",
-                            "--max-model-len", "240000"
-                        ]
-                    }
-                }
-            }
-        ]
-        ```
-
-    The same `"models"` block is used when registering or updating a node via the API; see [Kimi K2.6 Bootstrap](./kimi-bootstrap.md) for an equivalent `curl` example.
-
-=== "Kimi — 8×H200"
-
-    Reference deploy config in the repo: `deploy/join/node-config-kimik26-H200.json`. Uses `FLASHMLA` attention and `tensor_parallel_size=8` across all GPUs without expert parallelism.
-
-    !!! note "edit node-config.json"
-        ```
-        [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "moonshotai/Kimi-K2.6": {
-                        "args": [
-                            "--tensor-parallel-size", "8",
-                            "--enable-expert-parallel",
-                            "--trust-remote-code",
-                            "--mm-encoder-tp-mode", "data",
-                            "--tool-call-parser", "kimi_k2",
-                            "--reasoning-parser", "kimi_k2",
-                            "--attention-backend", "FLASHMLA",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "240000"
-                        ]
-                    }
-                }
-            }
-        ]
-        ```
+    Pick the tab that matches the model and GPU class you will serve. Confirm the model is in `GET /v1/governance/models`. Eligibility (voting power, `confirmation_weight_scales`) and live serving (`/v1/epochs/current/participants`) are separate from that catalog. The governance makes decisions on adding or modifying supported models. For details on how model governance works and how to propose new models, see the [Transactions and Governance Guide](https://gonka.ai/governance/transactions-and-governance/).
 
 === "MiniMax — 4×A100"
 
-    Use this vLLM argument set for **MiniMax M2.7** on **4×A100**. A100 cannot use the FP8 FlashInfer MoE path, so this config uses the `marlin` MoE backend. You also need to set the env var `VLLM_USE_FLASHINFER_MOE_FP8=0` for the `mlnode-308` service (this is already pre-set in `deploy/join/docker-compose.mlnode.yml` shipped with MLNode 3.0.14).
+    Use this vLLM argument set for **MiniMax M2.7** on **4×A100**. A100 cannot use the FP8 FlashInfer MoE path, so this config uses the `marlin` MoE backend. Also set the env var `VLLM_USE_FLASHINFER_MOE_FP8=0` for the `mlnode-308` service.
 
-    Reference deploy config in the repo: `deploy/join/node-config-minimaxm27-A100.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-minimaxm27-A100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-A100.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--moe-backend", "marlin",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.95",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.92",
+                  "--max-num-seqs", "128",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "marlin",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -648,420 +570,454 @@ source config.env
 
     Use this vLLM argument set for **MiniMax M2.7** on **4×H100**. Uses the `FLASHINFER` attention backend with FP8 kv-cache.
 
-    Reference deploy config in the repo: `deploy/join/node-config-minimaxm27-H100.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-minimaxm27-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H100.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "4",
-                            "--attention-backend", "FLASHINFER",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.94",
+                  "--max-num-seqs", "752",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 752}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "triton",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "MiniMax — 2×H200"
 
-    Use this vLLM argument set for **MiniMax M2.7** on **2×H200** (Hopper reference class for MiniMax). Uses the `FLASHINFER` attention backend with FP8 kv-cache and `tensor_parallel_size=2`. The PoC golden vectors for MiniMax M2.7 were recorded on this exact configuration.
+    Use this vLLM argument set for **MiniMax M2.7** on **2×H200** (Hopper reference class for MiniMax). Uses the `FLASHINFER` attention backend with FP8 kv-cache and `tensor_parallel_size=2`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-minimaxm27-H200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-minimaxm27-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "2",
-                            "--attention-backend", "FLASHINFER",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-seqs", "608",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 608}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "triton",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "MiniMax — 2×B200"
 
-    Use this vLLM argument set for **MiniMax M2.7** on **2×B200** (Blackwell reference class for MiniMax). Uses the `FLASHINFER_TRTLLM` MoE backend with FP8 kv-cache and `tensor_parallel_size=2`.
+    Use this vLLM argument set for **MiniMax M2.7** on **2×B200** (Blackwell reference class for MiniMax). Uses the `flashinfer_trtllm` MoE backend with FP8 kv-cache and `tensor_parallel_size=2`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-minimaxm27-B200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-minimaxm27-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-B200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "2",
-                            "--moe-backend", "FLASHINFER_TRTLLM",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-seqs", "1536",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 1536}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "flashinfer_trtllm",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "DeepSeek — 4×H100"
 
-    Use this vLLM argument set for **DeepSeek V4 Flash** on **4×H100**. DeepSeek requires **MLNode 3.0.16** (vLLM 0.25.1).
+    Use this vLLM argument set for **DeepSeek V4 Flash** on **4×H100**. Set `POC_BATCH_SIZE_DEFAULT=16`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-deepseekv4flash0731-H100.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H100.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.85",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "640",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 640}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "DeepSeek — 2×H200"
 
-    Use this vLLM argument set for **DeepSeek V4 Flash** on **2×H200**. DeepSeek requires **MLNode 3.0.16** (vLLM 0.25.1).
+    Use this vLLM argument set for **DeepSeek V4 Flash** on **2×H200**. Set `VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0` for the `mlnode-308` service on this hardware.
 
-    Reference deploy config in the repo: `deploy/join/node-config-deepseekv4flash0731-H200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-deepseekv4flash0731-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "1024",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 1024}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "DeepSeek — 2×B200"
 
-    Use this vLLM argument set for **DeepSeek V4 Flash** on **2×B200**. DeepSeek requires **MLNode 3.0.16** (vLLM 0.25.1). For better performance on Blackwell, use the nvfp4 variant `node-config-deepseekv4flash0731-B200-nvfp4.json` (`model_override` to `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`); that format needs API `v0.2.15-post5` — see [Network updates](../network-updates.md).
+    Use this vLLM argument set for **DeepSeek V4 Flash** on **2×B200**. For better performance on Blackwell, use the nvfp4 variant `node-config-deepseekv4flash0731-B200-nvfp4.json` (`model_override` to `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`).
 
-    Reference deploy config in the repo: `deploy/join/node-config-deepseekv4flash0731-B200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "2048",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 2048}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "DeepSeek — 1×B300"
 
-    Use this vLLM argument set for **DeepSeek V4 Flash** on **1×B300**. DeepSeek requires **MLNode 3.0.16** (vLLM 0.25.1). On B300 this is the highest-weight PoC option under the current coefficient (0.246). For better performance, use the nvfp4 variant `node-config-deepseekv4flash0731-B300-nvfp4.json` (`model_override` to `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`); that format needs API `v0.2.15-post5` — see [Network updates](../network-updates.md).
+    Use this vLLM argument set for **DeepSeek V4 Flash** on **1×B300**. For better performance, use the nvfp4 variant `node-config-deepseekv4flash0731-B300-nvfp4.json` (`model_override` to `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`).
 
-    Reference deploy config in the repo: `deploy/join/node-config-deepseekv4flash0731-B300.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B300.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "1",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "2048",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 2048}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "1",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
+            }
+          }
         ]
         ```
 
 === "GLM — 8×H100"
 
-    Use this vLLM argument set for **GLM-5.3-Flash** on **8×H100**. GLM requires **MLNode 3.1.0** (vLLM 0.28, CUDA 13). Set `POC_BATCH_SIZE_DEFAULT=8`.
+    Use this vLLM argument set for **GLM-5.3-Flash** on **8×H100**. Set `POC_BATCH_SIZE_DEFAULT=16`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-glm53flash-H100.json` on [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/deploy/join).
+    Reference deploy config in the repo: [`deploy/join/node-config-glm53flash-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-H100.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "8",
-                            "--gpu-memory-utilization", "0.95",
-                            "--max-num-batched-tokens", "16384",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "8",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "GLM — 4×H200"
 
-    Use this vLLM argument set for **GLM-5.3-Flash** on **4×H200**. GLM requires **MLNode 3.1.0** (vLLM 0.28, CUDA 13). Set `POC_BATCH_SIZE_DEFAULT=16`. For 8×H200, run two 4-GPU instances (`node-config-glm53flash-8xH200.json`).
+    Use this vLLM argument set for **GLM-5.3-Flash** on **4×H200**. Set `POC_BATCH_SIZE_DEFAULT=16`. For 8×H200, run two 4-GPU instances (`node-config-glm53flash-8xH200.json`).
 
-    Reference deploy config in the repo: `deploy/join/node-config-glm53flash-H200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-H200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "16384",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "GLM — 4×B200"
 
-    Use this vLLM argument set for **GLM-5.3-Flash** on **4×B200**. GLM requires **MLNode 3.1.0** (vLLM 0.28, CUDA 13). On B200 this is the intended PoC switch under the current coefficient (0.62). Set `POC_BATCH_SIZE_DEFAULT=32`. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
+    Use this vLLM argument set for **GLM-5.3-Flash** on **4×B200**. Keep `POC_BATCH_SIZE_DEFAULT=32`. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-glm53flash-B200.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B200.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "65536",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "GLM — 2×B300"
 
-    Use this vLLM argument set for **GLM-5.3-Flash** on **2×B300**. GLM requires **MLNode 3.1.0** (vLLM 0.28, CUDA 13). DeepSeek remains the highest-weight option on B300 under current coefficients; this profile is optional. Set `POC_BATCH_SIZE_DEFAULT=32`. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
+    Use this vLLM argument set for **GLM-5.3-Flash** on **2×B300**. Keep `POC_BATCH_SIZE_DEFAULT=32`. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
 
-    Reference deploy config in the repo: `deploy/join/node-config-glm53flash-B300.json`.
+    Reference deploy config in the repo: [`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B300.json).
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "65536",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 For more details on the optimal deployment configuration, please refer to [this link](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/).
 
 !!! tip "Validate the deployment"
-    The [`gonka` repo](https://github.com/gonka-ai/gonka) ships an agent skill, `mlnode-validate`, that validates an ML Node against pre-computed honest PoC vectors for a specific model. Use the golden reference that matches the model you deploy (MiniMax-M2.7, DeepSeek V4 Flash on [`main`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts), or GLM-5.3-Flash on [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)). Qwen3-0.6B / Qwen3-235B artifacts are historical and **not** mainnet models. See [Validate ML Node Deployment](./mlnode-validation.md).
+    The [`gonka` repo](https://github.com/gonka-ai/gonka) ships an agent skill, `mlnode-validate`, that validates an ML Node against pre-computed honest PoC vectors for a specific model. Use the golden reference that matches the model you deploy; the references for MiniMax M2.7, DeepSeek V4 Flash, and GLM-5.3-Flash are in the [`artifacts`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) directory on `deploy/mlnode-4.0.0-sigma3`. Qwen3-0.6B / Qwen3-235B artifacts are historical and **not** mainnet models. See [Validate ML Node Deployment](./mlnode-validation.md).
 
 ### [Server] Pre-download Model Weights to Hugging Face Cache (HF_HOME)
 Inference nodes download model weights from Hugging Face.
 To make sure the model weights are ready for inference, you should download them before deployment.
 
-=== "Kimi K2.6"
-
-    `moonshotai/Kimi-K2.6` is not a PoC model after [proposal 101](../network-updates.md#proposal-101). Download it only if you intend to serve it from the governance inference catalog. Switching `node-config` to Kimi does not restore PoC consensus weight. See [Kimi K2.6 Bootstrap](./kimi-bootstrap.md) for the historical record.
-
-    ```bash
-    mkdir -p $HF_HOME
-    huggingface-cli download moonshotai/Kimi-K2.6
-    ```
-
-    Model license: see [Model licenses](../model-licenses.md).
-
 === "MiniMax M2.7"
 
     ```bash
     mkdir -p $HF_HOME
-    huggingface-cli download MiniMaxAI/MiniMax-M2.7
+    huggingface-cli download MiniMaxAI/MiniMax-M2.7 --revision d494266a4affc0d2995ba1fa35c8481cbd84294b
     ```
 
-    Model license: see [Model licenses](../model-licenses.md). MiniMax M2.7 requires **MLNode 3.0.14 or newer**. `deploy/join/docker-compose.mlnode.yml` on `main` pins `ghcr.io/gonka-ai/mlnode:3.0.16` (`3.0.16-cu129` for CUDA 12.9). On A100 hardware also make sure the `VLLM_USE_FLASHINFER_MOE_FP8=0` environment variable is set for the `mlnode-308` service (pre-set in the shipped compose file).
+    Model license: see [Model licenses](../model-licenses.md). The revision matches the `--revision` pinned in the `node-config-minimaxm27-*.json` files. On A100 hardware also set the `VLLM_USE_FLASHINFER_MOE_FP8=0` environment variable for the `mlnode-308` service.
 
 === "DeepSeek V4 Flash"
 
@@ -1070,7 +1026,7 @@ To make sure the model weights are ready for inference, you should download them
     huggingface-cli download deepseek-ai/DeepSeek-V4-Flash-0731 --revision 7872f01b1d1fe23eabc4c98b48bffcef5a386062
     ```
 
-    Model license: see [Model licenses](../model-licenses.md). DeepSeek V4 Flash requires **MLNode 3.0.16 or newer** (image `ghcr.io/gonka-ai/mlnode:3.0.16`, pinned in `deploy/join/docker-compose.mlnode.yml` on `main`; use the `3.0.16-cu129` tag if the host is still on CUDA 12.9). For operational notes and on-chain options (intent, delegation), see [DeepSeek V4 Flash Bootstrap](./deepseek-bootstrap.md). On Blackwell GPUs, the nvfp4 repack `MJPansa/DeepSeek-V4-Flash-0731-NVFP4` needs API `v0.2.15-post5` — see [Network updates](../network-updates.md).
+    Model license: see [Model licenses](../model-licenses.md). For operational notes and on-chain options (intent, delegation), see [DeepSeek V4 Flash Bootstrap](./deepseek-bootstrap.md). On Blackwell GPUs, the `*-nvfp4.json` configs load the nvfp4 repack `MJPansa/DeepSeek-V4-Flash-0731-NVFP4` instead.
 
 === "GLM-5.3-Flash"
 
@@ -1079,7 +1035,7 @@ To make sure the model weights are ready for inference, you should download them
     huggingface-cli download zai-org/GLM-5.3-Flash --revision 04c4e9e95c5da8862dced7e5056455116f83a7e0
     ```
 
-    Model license: see [Model licenses](../model-licenses.md). GLM-5.3-Flash requires **MLNode 3.1.0** (image `ghcr.io/gonka-ai/mlnode:3.1.0-vllm-0.28.0`), vLLM 0.28, and a CUDA 13 driver (580+). Do not use `3.0.17`. For operational notes and on-chain options (intent, delegation), see [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
+    Model license: see [Model licenses](../model-licenses.md). For operational notes and on-chain options (intent, delegation), see [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md).
 
 ## Launch Nodes
     

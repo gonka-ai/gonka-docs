@@ -10,8 +10,8 @@ For the wider context of multi-model PoC mechanics, see [Multi-Model PoC](./mult
 !!! warning "Per-model participation for GLM is in effect from epoch 394"
     From epoch **394**, hosts without an explicit choice for `zai-org/GLM-5.3-Flash` risk the 15% `no_participation_penalty` each epoch. If you will serve it, submit `PoCIntent` and deploy. If you will not, submit **delegation** (preferred if you trust a GLM host) or **refusal**. Refusal avoids the 15% miss but still applies the 10% `refusal_penalty`. Hosts that already chose DIRECT, DELEGATE, or REFUSE do not need to resubmit.
 
-!!! warning "MLNode 3.1.0 / vLLM 0.28 / CUDA 13"
-    GLM-5.3-Flash requires **vLLM 0.28** and a **CUDA 13** driver (580+). Use image `ghcr.io/gonka-ai/mlnode:3.1.0-vllm-0.28.0` (`sha256:25cccf7d9954678550e47a1f09f12d3db140803e9cd6c289f3af25d34ceabda0`). Do **not** use `3.0.17` for GLM — that image has a first-in-batch PoC artifact that never validates. Node configs and the golden reference are on the [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/deploy/join) branch ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)).
+!!! warning "Current MLNode image and node configs"
+    Deploy GLM-5.3-Flash from the [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) branch: it pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3` (`4.0.0-sigma3-cu12` for NVIDIA drivers older than 580) and ships the `node-config-glm53flash-*.json` files. See [Quickstart](./quickstart.md#server-download-deployment-files). The `feat/glm-5-3-flash-release` branch and the `3.1.0` images named in the original bootstrap ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)) are no longer the current deployment path.
 
 ## Governance context (proposal 101)
 
@@ -100,7 +100,7 @@ Practical implications (from the proposal calibration; confirm live coefficients
 - **H200 / H100 owners**: MiniMax M2.7 remains the highest-weight model for these classes. GLM configs exist (`node-config-glm53flash-H200.json` on 4×H200, `node-config-glm53flash-H100.json` on 8×H100; `node-config-glm53flash-8xH200.json` is two 4×H200 instances). Switching is optional.
 - Full coefficient table: [Google Sheet](https://docs.google.com/spreadsheets/d/1Tw4V7xEXR2p5MbCHqzqjS9vHXQ0eI1IHVXC6guEHnio/edit?gid=0#gid=0)
 
-Set `POC_BATCH_SIZE_DEFAULT` in the join `.env` to **8 on 8×H100, 16 on H200, 32 on B200/B300**. On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
+Set `POC_BATCH_SIZE_DEFAULT` in the join `.env` to **16 on 8×H100 and H200, 32 on B200/B300** (8 on 8×H100 and 16 on B200/B300 with the `decode-max` presets). On NVSwitch VMs set `NCCL_NVLS_ENABLE=0`.
 
 ## Instructions for hosts who are going to deploy GLM-5.3-Flash
 

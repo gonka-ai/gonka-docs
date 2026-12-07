@@ -1,6 +1,18 @@
 # Gonka host protection guide (DDoS)
 
-This guide helps hosts protect their nodes against DDoS attacks. It covers the recommended baseline, three ways to put protection in front of the node, how to check that it works, and what to do during an attack.
+This guide helps hosts protect their nodes against DDoS attacks. It covers the protection layers, the recommended baseline, an optional behaviour-based blocker, three ways to put protection in front of the node, how to check that it works, and what to do during an attack.
+
+## Protection layers
+
+Protection works in layers. Each layer handles what the one before it lets through.
+
+| Layer | What it does | Where to set it up |
+| --- | --- | --- |
+| 1. Upstream DDoS protection | Absorbs large floods before they reach your server | [Put protection in front of the node](#put-protection-in-front-of-the-node) |
+| 2. Firewall | Keeps only the required ports open and limits new connections per address | [Baseline protection](#baseline-protection), steps 1 and 2 |
+| 3. CrowdSec | Blocks addresses by their behaviour and by a shared blocklist | [Optional: CrowdSec](#optional-crowdsec) |
+| 4. Gonka proxy | Applies per-client limits to API requests | Included in the node software |
+| 5. Node software | Handles requests inside the node | Maintained by the Gonka team; keep your node on the current release |
 
 ## Baseline protection
 
@@ -15,6 +27,37 @@ Recommended for every host. Setup takes about 15 minutes and does not change how
 
 3. **SSH.** Allow keys only: set `PasswordAuthentication no` in `/etc/ssh/sshd_config`. Keep your current session open until a new login works.
 4. **Ask your provider** what DDoS protection is included in your plan and at what traffic level they blackhole your IP.
+
+## Optional: CrowdSec
+
+CrowdSec reads logs on the server, detects hostile behaviour such as SSH brute force, and blocks the source addresses in the firewall. It also applies a shared blocklist of addresses reported by other CrowdSec users. It adds to the baseline and does not replace it.
+
+1. **Install the engine and the firewall component:**
+
+    ```bash
+    curl -s https://install.crowdsec.net | sudo sh
+    sudo apt install crowdsec crowdsec-firewall-bouncer-iptables
+    ```
+
+2. **Apply blocks to Docker ports.** In `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml`, add `DOCKER-USER` to `iptables_chains`, then run `sudo systemctl restart crowdsec-firewall-bouncer`. Without this, blocks cover SSH but not ports 8000 and 5000.
+3. **Allow trusted addresses.** Create an allowlist and add your admin IPs, your ML nodes and, for Option B, the tunnel network. An allowlist covers both detections on this server and the shared blocklist:
+
+    ```bash
+    sudo cscli allowlists create gonka -d "trusted addresses"
+    sudo cscli allowlists add gonka <your admin IP> <your ML node IP> 10.9.0.0/24
+    ```
+
+    The shared blocklist is built from reports by other CrowdSec users and can contain addresses of other Gonka hosts. A blocked validator cannot fetch PoC proofs from your node. Add such an address to the allowlist as well: `sudo cscli allowlists add gonka <host address>`.
+
+4. **Check it.** `sudo cscli metrics` shows the logs being read, `sudo cscli decisions list -a` shows all blocked addresses, including those from the shared blocklist, and `sudo cscli decisions delete --ip <address>` removes a block.
+
+**Where to run it**
+
+- **Baseline or Option A:** on the network node.
+- **Option B:** on the VPS, where client addresses are visible. Use `FORWARD` in place of `DOCKER-USER` in step 2.
+- **Option C:** the node sees Cloudflare addresses on ports 8000 and 5000, so use CrowdSec for SSH only.
+
+If another host reports that it cannot reach your node, look for its address in `sudo cscli decisions list -a`. Add it to the allowlist, then remove the existing block with `sudo cscli decisions delete --ip <address>`.
 
 ## Put protection in front of the node
 

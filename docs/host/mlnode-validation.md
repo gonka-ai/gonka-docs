@@ -84,11 +84,11 @@ For Qwen3-235B the same model id has multiple references, exercising different c
 
 ## Ready-made deploy configs in `deploy/join/`
 
-The repo ships `node-config-*.json` files matching common GPU classes. DeepSeek configs and MLNode 3.0.16 are on the [`vllm-0.25.1-upgrade`](https://github.com/gonka-ai/gonka/tree/vllm-0.25.1-upgrade/deploy/join) branch:
+The repo ships `node-config-*.json` files matching common GPU classes. The current set, together with MLNode `4.0.0-sigma3`, is on the [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) branch:
 
 - `deploy/join/node-config-qwen235B-B200.json` (historical Qwen3-235B layout; that model is not on mainnet)
-- `deploy/join/node-config-kimik26-B200.json` (Kimi K2.6)
-- `deploy/join/node-config-kimik26-H200.json` (Kimi K2.6)
+- `deploy/join/node-config-kimik26-B200.json` (Kimi K2.6; not a PoC model)
+- `deploy/join/node-config-kimik26-H200.json` (Kimi K2.6; not a PoC model)
 - `deploy/join/node-config-minimaxm27-A100.json`
 - `deploy/join/node-config-minimaxm27-H100.json`
 - `deploy/join/node-config-minimaxm27-H200.json`
@@ -106,7 +106,7 @@ The repo ships `node-config-*.json` files matching common GPU classes. DeepSeek 
 - `deploy/join/node-config-glm53flash-B200.json`
 - `deploy/join/node-config-glm53flash-B300.json`
 
-GLM configs and MLNode 3.1.0 are on the [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/deploy/join) branch.
+The same branch also ships `decode-max` and `prefill-max` variants of these files; see [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/docs/mlnode-configs.md).
 
 These configs are also reproduced inline in the [Host Quickstart](./quickstart.md).
 

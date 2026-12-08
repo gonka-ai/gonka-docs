@@ -13,6 +13,7 @@ For example, between epochs 467 and 468, the GPU count rose from 1,625 to 1,633,
 ## How to calculate H100 equivalent 
 
 For each model, divide the network’s total raw Proof of Compute (PoC) weight for the epoch by the benchmark value per H100 for that model. Add the results to get the network’s H100 equivalent.
+
 ```text
 H100 equivalent for a model = Raw PoC weight for that model / Reference PoC per H100 for that model
 
@@ -20,6 +21,7 @@ Network H100 equivalent = Sum of the model H100 equivalents
 
 Reference PoC per H100 = (Nonces per minute per eight H100 / 8) × (Expected PoC duration in seconds / 60)
 ```
+
 - **Raw PoC weight for a model** is the sum of the on-chain `poc_weight` values recorded for that model and epoch.
 - **Reference nonces per minute per eight H100** comes from `nonces_per_min_8gpu` in the benchmarks. Dividing by eight gives the per-GPU share of the benchmarked setup's throughput. [Benchmark data](https://github.com/gonka-ai/gonka/blob/7359540a39097e1c31d0aefc217a792b22f22f4e/proposals/multi-model-poc/data/snapshot-2026-09-23/benchmarks_8gpu.csv)
 - **Expected PoC duration** is the window used by the chain to normalize `poc_weight`. In seconds, it is `(poc_stage_duration + poc_exchange_duration) × 5.41`. 

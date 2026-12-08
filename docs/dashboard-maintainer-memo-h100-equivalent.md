@@ -36,6 +36,8 @@ Across 30 epochs (447–476), the median change in either direction from one epo
 | 467 → 468 | 1,625 → 1,633 | 1,773,646 → 1,738,339  | 1,163 → 4,753 | 3,010 → 2,819 |
 | 473 → 474 | 1,739 → 1,625 | 1,894,681 → 1,356,109  | 5,857 → 10,036 | 3,488 → 2,093 |
 
+GPU count, total reward weight, and old H100 equivalent are historical values from the Gonka.gg dashboard. The new H100 equivalent is calculated from on-chain PoC weights and H100 benchmarks for each model.
+
 ![H100 equivalents by epoch from 447 to 476 under the median and the proposed per-model PoC method.](./images/h100-comparison.png)
 
 ## Implementation notes

@@ -8,7 +8,7 @@ The dashboard maintainer memo for v0.2.16 describes a method that divides the ne
 
 Unusually high or low reward weights per H100 can move the median. With similar total network reward weight, a higher median makes the network look smaller in H100 terms, and a lower median makes it look larger.
 
-For example, between epochs 467 and 468, the GPU count rose from 1,625 to 1,633, and total reward weight fell by 2%. The H100 equivalent more than quadrupled, from 1,163 to 4,753. 
+For example, between epochs 467 and 468, total reward weight fell by 2.3%. The H100 equivalent more than quadrupled, from 1,163 to 4,753.
 
 ## How to calculate H100 equivalent 
 
@@ -28,15 +28,13 @@ Reference PoC per H100 = (Nonces per minute per eight H100 / 8) × (Expected PoC
 
 ## What the historical comparison shows
 
-Across 30 epochs (447–476), the median change in either direction from one epoch to the next was 27.2% on old method and 12.8% under the new method. Changes greater than 50% occurred in 10 of 29 transitions on old method and 0 of 29 with the new method.
+Across 30 epochs (447–476), the median change in either direction from one epoch to the next was 40.6% on old method and 12.8% under the new method. Changes greater than 50% occurred in 12 of 29 transitions on old method and 0 of 29 with the new method.
 
-| Epochs | GPU count | Total reward weight | Old H100 equivalent | New H100 equivalent |
-| --- | ---: | ---: | ---: | ---: |
-| 453 → 454 | 1,545 → 1,722 | 1,807,272 → 2,190,006 | 5,006 → 4,084 | 2,469 → 3,180 |
-| 467 → 468 | 1,625 → 1,633 | 1,773,646 → 1,738,339  | 1,163 → 4,753 | 3,010 → 2,819 |
-| 473 → 474 | 1,739 → 1,625 | 1,894,681 → 1,356,109  | 5,857 → 10,036 | 3,488 → 2,093 |
-
-GPU count, total reward weight, and old H100 equivalent are historical values from the Gonka.gg dashboard. The new H100 equivalent is calculated from on-chain PoC weights and H100 benchmarks for each model.
+| Epochs | Total reward weight | Old H100 equivalent | New H100 equivalent |
+| --- | ---: | ---: | ---: |
+| 467 → 468 | 1,773,646 → 1,732,082 | 1,163 → 4,753 | 3,010 → 2,819 |
+| 469 → 470 | 1,829,306 → 1,834,171 | 5,091 → 1,319 | 2,835 → 3,119 |
+| 473 → 474 | 1,894,681 → 1,215,479 | 5,857 → 10,036 | 3,488 → 2,093 |
 
 ![H100 equivalents by epoch from 447 to 476 under the median and the proposed per-model PoC method.](./images/h100-comparison.png)
 

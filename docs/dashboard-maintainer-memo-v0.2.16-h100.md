@@ -1,5 +1,8 @@
 # H100 equivalent on dashboards
 
+!!! note "Old memo"
+    A newer memo replaces this method: [H100 equivalent for Gonka dashboards](dashboard-maintainer-memo-h100-equivalent.md).
+
 Read this for the v0.2.16 upgrade, proposal 112. If it passes, the upgrade height is 6,449,400, expected around 8 October 2026, 05:48 UTC. Proposal 109 did not pass. The coefficient and weight rules below are for proposal 112.
 
 ## What the number is

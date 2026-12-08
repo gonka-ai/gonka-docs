@@ -4,13 +4,13 @@
 
 要加入网络，您需要部署两个服务：
 
-- **网络节点** – 由两个节点组成的服务：一个**链节点**和一个**API节点**。此服务处理所有通信。**链节点**连接到区块链，而**API节点**管理用户请求。
-- **推理（ML）节点** – 一个在GPU上执行大语言模型（LLM）推理的服务。您至少需要一个**ML节点**才能加入网络。
+- **网络节点**——由两个节点组成的服务：一个**链节点**和一个**API节点**。此服务处理所有通信。**链节点**连接到区块链，而**API节点**管理用户请求。
+- **推理（ML）节点**——在GPU上执行大语言模型（LLMs）推理的服务。您至少需要一个**ML节点**才能加入网络。
 
-本指南描述了两种服务部署在同一台机器上的场景，每个主机拥有一个ML节点。服务以Docker容器形式部署。
+本指南描述了将两个服务部署在同一台机器上的场景，每个主机拥有一个ML节点。服务以Docker容器形式部署。
 
-??? note "实时演示 — 如何启动节点（主机快速入门）"
-    通过快速入门启动节点的演示会话视频记录如下。视频中的某些步骤可能与以下说明不同，因为快速入门会根据社区反馈持续更新。请始终遵循书面快速入门——它反映了当前正确的流程。
+??? note "实时演示——如何启动节点（主机快速入门）"
+    通过快速入门启动节点的演示会话录像如下。录像中的某些步骤可能与下方说明不同，因为快速入门会根据社区反馈持续更新。请始终遵循书面快速入门——它反映了当前和正确的流程。
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%;">
       <iframe
@@ -31,9 +31,9 @@
 
 | 模型ID | 角色 |
 |----------|------|
-| `MiniMaxAI/MiniMax-M2.7` | **MiniMax M2.7** — 基础模型（自提案78 / 轮次308起） |
-| `deepseek-ai/DeepSeek-V4-Flash-0731` | **DeepSeek V4 Flash** — PoC模型（自提案94 / 轮次360起）。系数在`poc_params`中。 |
-| `zai-org/GLM-5.3-Flash` | **GLM-5.3-Flash** — 自轮次395起为活跃PoC模型（[提案101](../network-updates.md#proposal-101)）。`penalty_start_epoch` 394。系数0.62在`poc_params`中。 |
+| `MiniMaxAI/MiniMax-M2.7` | **MiniMax M2.7**——基础模型（自提案78/纪元308起） |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | **DeepSeek V4 Flash**——PoC模型（自提案94/纪元360起）。系数位于`poc_params`。 |
+| `zai-org/GLM-5.3-Flash` | **GLM-5.3-Flash**——自纪元395起为活跃PoC模型（[提案101](../network-updates.md#proposal-101)）。`penalty_start_epoch` 394。系数为动态值，其允许范围在`poc_params`中。 |
 
 !!! tip "权威模型列表（治理API）"
     批准的模型可能在发布或轮次间发生变化。**在编辑`node-config.json`之前**，调用治理API，并将每个返回对象的`"id"`作为`"models"`下的键：
@@ -69,7 +69,7 @@
 
 从 **v0.2.16** 开始，从 `effective_coefficient` 读取纪元的奖励系数，而不是从 `poc_params.models[].weight_scale_factor`（该字段为空）。相同的值位于 `GET /chain-api/productscience/inference/inference/dynamic_coefficients/{epoch_index}`。`epoch_index = 0` 是当前纪元。将每个 `Decimal` 解码为 `value × 10^exponent`。下一个 PoC 的界限为 `poc_params.models[].dynamic_coefficient`。在 v0.2.16 之前形成的纪元仍使用 `weight_scale_factor`。只有当模型组有资格（具有投票权）时，系数才会产生共识权重。参见 [DeepSeek V4 Flash Bootstrap](./deepseek-bootstrap.md)、[GLM-5.3-Flash Bootstrap](./glm-bootstrap.md) 和 [系数表](https://docs.google.com/spreadsheets/d/1Tw4V7xEXR2p5MbCHqzqjS9vHXQ0eI1IHVXC6guEHnio/edit?gid=0#gid=0)。vLLM 参数示例见下面的 `node-config.json` 示例。
 
-有关最佳部署配置的更多详细信息，请参见 [此处](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
+有关最优部署配置的更多详细信息，请参见 [此处](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
 
 托管网络节点的服务器应具备：
 
@@ -78,7 +78,7 @@
 - 1TB NVMe SSD
 - 最低 100Mbps 网络连接（推荐 1Gbps）
 
-最终要求将取决于连接的 ML 节点数量及其总吞吐量。
+最终需求将取决于连接的 ML 节点数量及其总吞吐量。
 
 !!! tip "不要将所有硬件集中在单个账户密钥下"
     奖励和惩罚按参与者（账户密钥）计算。如果某个参与者变为 INACTIVE，则无论其硬件实际故障多少，该纪元都不会获得奖励，且其抵押品将因停机而被罚没。如果您运行大型集群，请将 ML 节点分散到多个参与者中，每个参与者使用独立服务器部署自己的网络节点，这样单次故障仅影响该参与者的份额。
@@ -104,7 +104,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
 
 !!! warning "警告：内部端口"
 
-    以下端口为仅内部使用，严禁公开访问：
+    以下端口为仅限内部使用，严禁公开访问：
 
     - 26657 - Tendermint RPC
     - 9100, 9200 — 网络节点内部 API
@@ -135,7 +135,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
           - DISABLE_CHAIN_GRPC=${DISABLE_CHAIN_GRPC:-true}
     ```
 
-以下情况描述了网络节点和ML节点服务的内部端口隔离。这些规则在代理配置为唯一公共入口点后生效。它们不能替代代理，必须与代理一起使用。
+以下情况描述了网络节点和ML节点服务的内部端口隔离。这些规则在代理配置为唯一公共入口点后生效。它们不会取代代理，必须与代理一起使用。
 
 === "情况1：ML节点和网络节点在同一台机器上"
     将端口仅绑定到本地主机。
@@ -190,7 +190,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
 - **ML操作密钥**（温钱包）- 在服务器上创建，用于自动化AI工作负载交易
 
 ### [本地机器] 安装CLI工具
-`inferenced` CLI 是本地账户管理和网络操作所必需的。它是一个命令行界面工具，允许您从本地机器创建和管理Gonka账户、注册主机并执行各种网络操作。
+`inferenced` CLI是本地账户管理和网络操作所必需的。它是一个命令行界面工具，允许您从本地机器创建和管理Gonka账户、注册主机并执行各种网络操作。
 
 **选择正确的二进制文件**
 
@@ -207,7 +207,7 @@ GitHub发布版本可能包含多个 `inferenced` 组件。
 
 **版本要求**
 
-请确保您使用的是 `inferenced` CLI 构建 [版本 0.2.9](https://github.com/gonka-ai/gonka/releases/tag/release/v0.2.9) 或[更新版本](https://github.com/gonka-ai/gonka/releases)。旧版CLI不支持权限授予，可能导致意外行为。
+请确保您使用的是`inferenced` CLI构建 [版本 0.2.9](https://github.com/gonka-ai/gonka/releases/tag/release/v0.2.9) 或[更新版本](https://github.com/gonka-ai/gonka/releases)。旧版CLI不支持权限授予，可能导致意外行为。
 
 如果您计划提交治理提案，尤其是使用较新消息类型的提案，请使用最新发布的特定操作系统CLI构建。
 
@@ -229,10 +229,10 @@ chmod +x inferenced
 ??? note "关于账户密钥（冷密钥）"
     账户密钥是您的主要高权限密钥。它在本地创建，永远不会存储在您的服务器上。
 
-    - 授予所有其他密钥权限的主密钥
+    - 主密钥，授予所有其他密钥的权限
     - 必须离线存储在安全的隔离机器上
     - 仅用于授予权限和验证者注册
-    - 由助记词保护——如果丢失，所有访问权限将永久丧失
+    - 由助记词保护——如果丢失，所有访问将永久失效
 
 使用 `file` 密钥环后端创建您的账户密钥（在支持的系统上，您也可以使用 `os` 以获得更高的安全性）：
 
@@ -263,15 +263,15 @@ pyramid sweet dumb critic lamp various remove token talent drink announce tiny l
 !!! info "硬件钱包支持"
     **当前状态**：在网络启动时，硬件钱包尚不支持。
 
-    **目前**：请将您的账户密钥存储在安全的专用机器上，该机器应尽量减少互联网暴露并使用强加密。
+    **目前**：请将您的账户密钥存储在安全的专用机器上，该机器应尽量减少互联网暴露并启用强加密。
 
-    **重要**：无论未来是否采用硬件钱包，都请始终将助记词作为备份。
+    **重要**：无论未来是否采用硬件钱包，请始终将助记词作为备份。
 
 ### [服务器] 下载部署文件
 克隆包含基础部署脚本的仓库：
 
 ```bash
-git clone https://github.com/gonka-ai/gonka.git -b main && \
+git clone https://github.com/gonka-ai/gonka.git -b deploy/mlnode-4.0.0-sigma3 && \
 cd gonka/deploy/join
 ```
 
@@ -288,7 +288,7 @@ cd gonka/deploy/join
 
     在 8×H100 上将 `POC_BATCH_SIZE_DEFAULT` 设置为 8，在 H200 上设置为 16，在 B200/B300 上设置为 32。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。参见 [GLM-5.3-Flash 启动](./glm-bootstrap.md)。
 
-并复制 `config` 文件模板：
+    并复制 `config` 文件模板：
 ```
 cp config.env.template config.env
 ```
@@ -300,12 +300,12 @@ cp config.env.template config.env
 | `config.env` | 包含网络节点的环境变量 |
 | `docker-compose.yml` | 用于启动网络节点的 Docker Compose 文件 |
 | `docker-compose.mlnode.yml` | 用于启动 ML 节点的 Docker Compose 文件 |
-| `node-config.json` | 网络节点使用的配置文件，描述此网络节点管理的推理节点 |
+| `node-config.json` | 网络节点使用的配置文件，描述了该网络节点管理的推理节点 |
 
 ### [服务器] 设置环境变量
 
 <!-- CONDITION START: data-show-when='["non-finished"]' -->
-!!! note "配置必需"
+!!! note "需要配置"
     请完成问卷以生成您的 `config.env` 配置。环境变量取决于您的选择（HTTP/HTTPS、SSL 证书方法等）。
     <!-- CONDITION END -->
 
@@ -355,11 +355,11 @@ cp config.env.template config.env
 ??? details "Cloudflare"
     1) 打开 Cloudflare 控制面板。
 
-2) 进入个人资料 → API 令牌。
+2) 转到 Profile → API Tokens。
 
-3) 点击创建令牌。
+3) 点击 Create Token。
 
-4) 使用编辑区域 DNS 模板，或设置权限：区域：读取 和 DNS：编辑。
+4) 使用 Edit zone DNS 模板，或设置权限：Zone:Read 和 DNS:Edit。
 
 5) 将令牌限制为您的 DNS 区域并创建它。
 
@@ -413,9 +413,9 @@ cp config.env.template config.env
 
     **选项 B — 控制台**
 
-1) 创建仅限于您的托管区域的 IAM 策略（ChangeResourceRecordSets 和列出权限）。
+1) 创建仅限于您的托管区域的 IAM 策略（ChangeResourceRecordSets 和列表权限）。
 
-2) 创建具有编程访问权限的 IAM 用户。
+2) 创建具有程序化访问权限的 IAM 用户。
 
 3) 将策略附加到该用户。
 
@@ -447,7 +447,7 @@ cp config.env.template config.env
     ```
     **选项 B — 控制台**
 
-1) IAM 和管理员 → 服务账号 → 创建服务账号（例如 acme-dns）。
+1) IAM & 管理 → 服务账号 → 创建服务账号（例如：acme-dns）。
 
 2) 为服务账号授予角色：DNS 管理员（`roles/dns.admin`）。
 
@@ -491,11 +491,11 @@ cp config.env.template config.env
     ```
     **选项 B — 门户**
 
-1) 转到 Microsoft Entra ID → 应用注册 → 新注册。复制应用（客户端）ID 和目录（租户）ID。
+1) 转到 Microsoft Entra ID → 应用注册 → 新注册。复制应用程序（客户端）ID 和目录（租户）ID。
 
 2) 转到证书和密钥 → 新客户端密钥。复制密钥值并设置 `AZURE_CLIENT_SECRET`。
 
-3) 复制您的订阅 ID 并设置 `AZURE_SUBSCRIPTION_ID`。
+3) 复制你的订阅 ID 并设置 `AZURE_SUBSCRIPTION_ID`。
 
 4) 在您的 DNS 区域中，打开访问控制（IAM）→ 添加角色分配 → DNS 区域贡献者 → 分配给已注册的应用。
 <!-- CONDITION END -->
@@ -610,71 +610,83 @@ source config.env
         ]
         ```
 
-=== "MiniMax — 4×A100"
+    === "MiniMax — 4×A100"
 
-对于 **MiniMax M2.7** 在 **4×A100** 上，使用此 vLLM 参数集。A100 无法使用 FP8 FlashInfer MoE 路径，因此此配置使用 `marlin` MoE 后端。您还需要为 `mlnode-308` 服务设置环境变量 `VLLM_USE_FLASHINFER_MOE_FP8=0`（MLNode 3.0.14 随附的 `deploy/join/docker-compose.mlnode.yml` 中已预先设置）。
+    为 **MiniMax M2.7** 在 **4×A100** 上使用此 vLLM 参数集。A100 无法使用 FP8 FlashInfer MoE 路径，因此此配置使用 `marlin` MoE 后端。同时为 `mlnode-308` 服务设置环境变量 `VLLM_USE_FLASHINFER_MOE_FP8=0`。
 
-仓库中的参考部署配置：`deploy/join/node-config-minimaxm27-A100.json`。
+    仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-A100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-A100.json)。
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--moe-backend", "marlin",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.95",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.92",
+                  "--max-num-seqs", "128",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "marlin",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
 === "MiniMax — 4×H100"
 
-对于 **MiniMax M2.7** 在 **4×H100** 上，使用此 vLLM 参数集。使用 `FLASHINFER` 注意力后端和 FP8 kv-cache。
+为 **MiniMax M2.7** 在 **4×H100** 上使用此 vLLM 参数集。使用 `FLASHINFER` 注意力后端和 FP8 kv-cache。
 
-仓库中的参考部署配置：`deploy/join/node-config-minimaxm27-H100.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H100.json)。
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "4",
-                            "--attention-backend", "FLASHINFER",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.94",
+                  "--max-num-seqs", "752",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 752}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "triton",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -682,33 +694,40 @@ source config.env
 
 在 **2×H200**（MiniMax 的 Hopper 参考类别）上为 **MiniMax M2.7** 使用此 vLLM 参数集。使用 `FLASHINFER` 注意力后端，FP8 kv-cache 和 `tensor_parallel_size=2`。MiniMax M2.7 的 PoC 黄金向量在此确切配置上记录。
 
-仓库中的参考部署配置：`deploy/join/node-config-minimaxm27-H200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H200.json)。
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "2",
-                            "--attention-backend", "FLASHINFER",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-seqs", "608",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 608}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "triton",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -716,33 +735,40 @@ source config.env
 
 在 **2×B200**（MiniMax 的 Blackwell 参考类别）上为 **MiniMax M2.7** 使用此 vLLM 参数集。使用 `FLASHINFER_TRTLLM` MoE 后端，FP8 kv-cache 和 `tensor_parallel_size=2`。
 
-仓库中的参考部署配置：`deploy/join/node-config-minimaxm27-B200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-B200.json)。
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "MiniMaxAI/MiniMax-M2.7": {
-                        "args": [
-                            "--tensor-parallel-size", "2",
-                            "--moe-backend", "FLASHINFER_TRTLLM",
-                            "--gpu-memory-utilization", "0.92",
-                            "--max-num-seqs", "128",
-                            "--enable-auto-tool-choice",
-                            "--max-model-len", "180000",
-                            "--kv-cache-dtype", "fp8",
-                            "--tool-call-parser", "minimax_m2",
-                            "--reasoning-parser", "minimax_m2_append_think"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "MiniMaxAI/MiniMax-M2.7": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-batched-tokens",
+                  "32768",
+                  "--revision", "d494266a4affc0d2995ba1fa35c8481cbd84294b",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-seqs", "1536",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 1536}",
+                  "--max-model-len", "180000",
+                  "--kv-cache-dtype", "fp8",
+                  "--moe-backend", "flashinfer_trtllm",
+                  "--attention-backend", "FLASHINFER",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "minimax_m2",
+                  "--reasoning-parser", "minimax_m2_append_think",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -750,35 +776,38 @@ source config.env
 
 在 **4×H100** 上为 **DeepSeek V4 Flash** 使用此 vLLM 参数集。DeepSeek 需要 **MLNode 3.0.16**（vLLM 0.25.1）。
 
-仓库中的参考部署配置：`deploy/join/node-config-deepseekv4flash0731-H100.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H100.json)。
 
     !!! note "edit node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.85",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "640",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 640}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -786,35 +815,38 @@ source config.env
 
 在 **2×H200** 上为 **DeepSeek V4 Flash** 使用此 vLLM 参数集。DeepSeek 需要 **MLNode 3.0.16**（vLLM 0.25.1）。
 
-仓库中的参考部署配置：`deploy/join/node-config-deepseekv4flash0731-H200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H200.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "1024",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 1024}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -822,35 +854,38 @@ source config.env
 
 在 **2×B200** 上为 **DeepSeek V4 Flash** 使用此 vLLM 参数集。DeepSeek 需要 **MLNode 3.0.16**（vLLM 0.25.1）。为在 Blackwell 上获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B200-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）；该格式需要 API `v0.2.15-post5` —— 请参阅 [网络更新](../network-updates.md)。
 
-仓库中的参考部署配置：`deploy/join/node-config-deepseekv4flash0731-B200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B200.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "2048",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 2048}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -858,31 +893,38 @@ source config.env
 
 在 **1×B300** 上为 **DeepSeek V4 Flash** 使用此 vLLM 参数集。DeepSeek 需要 **MLNode 3.0.16**（vLLM 0.25.1）。在 B300 上，这是当前系数（0.246）下权重最高的 PoC 选项。为获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B300-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）；该格式需要 API `v0.2.15-post5` —— 请参阅 [网络更新](../network-updates.md)。
 
-仓库中的参考部署配置：`deploy/join/node-config-deepseekv4flash0731-B300.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B300.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "deepseek-ai/DeepSeek-V4-Flash-0731": {
-                        "args": [
-                            "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-                            "--tensor-parallel-size", "1",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-model-len", "400000",
-                            "--max-num-batched-tokens", "32768",
-                            "--kv-cache-dtype", "fp8",
-                            "--tokenizer-mode", "deepseek_v4",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "deepseek_v4",
-                            "--reasoning-parser", "deepseek_v4",
-                            "--trust-remote-code"
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "deepseek-ai/DeepSeek-V4-Flash-0731": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--max-num-seqs", "2048",
+                  "--compilation-config", "{\"max_cudagraph_capture_size\": 2048}",
+                  "--revision", "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+                  "--tensor-parallel-size", "1",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-model-len", "400000",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--tokenizer-mode", "deepseek_v4",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "deepseek_v4",
+                  "--reasoning-parser", "deepseek_v4",
+                  "--trust-remote-code"
+                ]
+              }
+            }
+          }
         ]
         ```
 
@@ -892,34 +934,36 @@ source config.env
 
 仓库中的参考部署配置：`deploy/join/node-config-glm53flash-H100.json`，位于 [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/deploy/join)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "8",
-                            "--gpu-memory-utilization", "0.95",
-                            "--max-num-batched-tokens", "16384",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "8",
+                  "--gpu-memory-utilization", "0.95",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -927,36 +971,38 @@ source config.env
 
 在 **4×H200** 上为 **GLM-5.3-Flash** 使用此 vLLM 参数集。GLM 需要 **MLNode 3.1.0**（vLLM 0.28，CUDA 13）。设置 `POC_BATCH_SIZE_DEFAULT=16`。对于 8×H200，请运行两个 4-GPU 实例（`node-config-glm53flash-8xH200.json`）。
 
-仓库中的参考部署配置：`deploy/join/node-config-glm53flash-H200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-H200.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "16384",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "16384",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -964,36 +1010,38 @@ source config.env
 
 在 **4×B200** 上为 **GLM-5.3-Flash** 使用此 vLLM 参数集。GLM 需要 **MLNode 3.1.0**（vLLM 0.28，CUDA 13）。在 B200 上，这是当前系数（0.62）下的预期 PoC 切换点。设置 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-仓库中的参考部署配置：`deploy/join/node-config-glm53flash-B200.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B200.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "4",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "65536",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "4",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
@@ -1001,64 +1049,55 @@ source config.env
 
 使用此 vLLM 参数集用于 **GLM-5.3-Flash** 在 **2×B300** 上。GLM 需要 **MLNode 3.1.0**（vLLM 0.28，CUDA 13）。在当前系数下，DeepSeek 仍是 B300 上权重最高的选项；此配置为可选。设置 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-参考仓库中的部署配置：`deploy/join/node-config-glm53flash-B300.json`。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B300.json)。
 
-    !!! note "edit node-config.json"
+    !!! note "编辑 node-config.json"
         ```
         [
-            {
-                "id": "node1",
-                "host": "inference",
-                "inference_port": 5000,
-                "poc_port": 8080,
-                "max_concurrent": 500,
-                "models": {
-                    "zai-org/GLM-5.3-Flash": {
-                        "args": [
-                            "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
-                            "--tensor-parallel-size", "2",
-                            "--gpu-memory-utilization", "0.90",
-                            "--max-num-batched-tokens", "65536",
-                            "--kv-cache-dtype", "fp8",
-                            "--block-size", "2304",
-                            "--max-num-seqs", "256",
-                            "--no-enable-flashinfer-autotune",
-                            "--enable-auto-tool-choice",
-                            "--tool-call-parser", "glm47",
-                            "--reasoning-parser", "glm45",
-                            "--trust-remote-code"
-                        ]
-                    }
-                }
+          {
+            "id": "node1",
+            "host": "inference",
+            "inference_port": 5000,
+            "poc_port": 8080,
+            "max_concurrent": 500,
+            "models": {
+              "zai-org/GLM-5.3-Flash": {
+                "args": [
+                  "--scheduling-policy", "priority",
+                  "--revision", "04c4e9e95c5da8862dced7e5056455116f83a7e0",
+                  "--tensor-parallel-size", "2",
+                  "--gpu-memory-utilization", "0.90",
+                  "--max-num-batched-tokens", "32768",
+                  "--kv-cache-dtype", "fp8",
+                  "--block-size", "2304",
+                  "--max-num-seqs", "256",
+                  "--no-enable-flashinfer-autotune",
+                  "--enable-auto-tool-choice",
+                  "--tool-call-parser", "glm47",
+                  "--reasoning-parser", "glm45",
+                  "--language-model-only",
+                  "--trust-remote-code"
+                ]
+              }
             }
+          }
         ]
         ```
 
-有关最优部署配置的更多详情，请参阅 [此链接](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
+有关最优部署配置的更多详细信息，请参阅 [此链接](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
 
-!!! tip "Validate the deployment"
-    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML Node。使用与您部署的模型匹配的黄金参考（MiniMax-M2.7、DeepSeek V4 Flash 在 [`main`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)，或 GLM-5.3-Flash 在 [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/mlnode/packages/benchmarks/scripts/poc_validation/artifacts)）。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**并非**主网模型。参见 [验证 ML Node 部署](./mlnode-validation.md)。
+!!! tip "验证部署"
+    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML 节点。使用与您部署的模型匹配的黄金参考；MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 的参考位于 `deploy/mlnode-4.0.0-sigma3` 上的 [`artifacts`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 目录中。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**不是**主网模型。请参阅 [验证 ML 节点部署](./mlnode-validation.md)。
 
-### [Server] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
+### [服务器] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
 推理节点从 Hugging Face 下载模型权重。
 为确保模型权重在部署前就绪，您应在部署前下载它们。
-
-=== "Kimi K2.6"
-
-`moonshotai/Kimi-K2.6` 在 [提案 101](../network-updates.md#proposal-101) 后不再是 PoC 模型。仅当您打算从治理推理目录提供服务时才下载它。将 `node-config` 切换为 Kimi 不会恢复 PoC 共识权重。有关历史记录，请参阅 [Kimi K2.6 启动](./kimi-bootstrap.md)。
-
-    ```bash
-    mkdir -p $HF_HOME
-    huggingface-cli download moonshotai/Kimi-K2.6
-    ```
-
-    模型许可：参见 [模型许可](../model-licenses.md)。
 
 === "MiniMax M2.7"
 
     ```bash
     mkdir -p $HF_HOME
-    huggingface-cli download MiniMaxAI/MiniMax-M2.7
+    huggingface-cli download MiniMaxAI/MiniMax-M2.7 --revision d494266a4affc0d2995ba1fa35c8481cbd84294b
     ```
 
     模型许可：参见 [模型许可](../model-licenses.md)。MiniMax M2.7 需要 **MLNode 3.0.14 或更高版本**。在 `main` 上的 `deploy/join/docker-compose.mlnode.yml` 会锁定 `ghcr.io/gonka-ai/mlnode:3.0.16`（CUDA 12.9 时为 `3.0.16-cu129`）。在 A100 硬件上，还需确保为 `mlnode-308` 服务设置 `VLLM_USE_FLASHINFER_MOE_FP8=0` 环境变量（已预设在随附的 compose 文件中）。
@@ -1079,18 +1118,18 @@ source config.env
     huggingface-cli download zai-org/GLM-5.3-Flash --revision 04c4e9e95c5da8862dced7e5056455116f83a7e0
     ```
 
-    模型许可：参见 [模型许可](../model-licenses.md)。GLM-5.3-Flash 需要 **MLNode 3.1.0**（镜像 `ghcr.io/gonka-ai/mlnode:3.1.0-vllm-0.28.0`）、vLLM 0.28 和 CUDA 13 驱动（580+）。请勿使用 `3.0.17`。有关操作说明和链上选项（意图、委托），请参阅 [GLM-5.3-Flash 启动](./glm-bootstrap.md)。
+    模型许可：参见 [模型许可](../model-licenses.md)。有关操作说明和链上选项（意图、委托），请参见 [GLM-5.3-Flash Bootstrap](./glm-bootstrap.md)。
 
 ## 启动节点
 
-### [Server] 拉取 Docker 镜像（容器）
+### [服务器] 拉取 Docker 镜像（容器）
 
-运行以下命令前，请确保您位于 `gonka/deploy/join` 文件夹中。 
+在运行以下命令前，请确保您位于 `gonka/deploy/join` 文件夹中。 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.mlnode.yml pull
 ```
 
-### [Server] 启动初始服务
+### [服务器] 启动初始服务
 
 启动密钥设置所需的必要服务（不包括 API 服务）：
 
@@ -1101,7 +1140,7 @@ docker compose up tmkms node -d --no-deps
 
 我们首先启动这些特定容器，因为：
 
-- **`tmkms`** - 生成并安全管理验证器注册所需的共识密钥
+- **`tmkms`** - 生成并安全管理验证者注册所需的共识密钥
 - **`node`** - 连接到区块链并提供 RPC 端点以检索共识密钥
 - **`api`** - 此阶段故意排除，因为我们将在下一步中在其内部创建 ML 操作密钥
 
@@ -1112,11 +1151,11 @@ docker compose up tmkms node -d --no-deps
     docker compose logs tmkms node -f
     ```
 
-    如果看到链节点持续处理区块事件，则说明设置正常运行。
+    如果您看到链节点持续处理区块事件，则说明设置正常运行。
 
 ??? note "关于共识密钥"
     - 由安全的 TMKMS 服务管理
-    - 温存储，防止双重签名
+    - 温存储并防止双重签名
     - 区块验证和网络共识参与
     - 可通过账户密钥或授权委托进行轮换
 
@@ -1128,11 +1167,11 @@ docker compose up tmkms node -d --no-deps
 
 现在我们需要通过创建温密钥、注册主机和授予权限来完成密钥管理设置：
 
-#### 3.1. [Server] 创建 ML 操作密钥
+#### 3.1. [服务器] 创建 ML 操作密钥
 
-??? note "关于ML操作密钥（热密钥）"
-    - 由账户密钥授权用于ML特定交易
-    - 服务器上的加密文件，通过编程方式访问
+??? note "关于 ML 操作密钥（温密钥）"
+    - 由账户密钥授权用于 ML 特定交易
+    - 服务器上的加密文件，可通过编程方式访问
     - 自动化交易（推理请求、证明提交、奖励）
     - 可随时由账户密钥进行轮换/吊销
     - 需要持续可用，除非必要，否则不要移除或轮换它。
@@ -1142,16 +1181,16 @@ docker compose up tmkms node -d --no-deps
 docker compose run --rm --no-deps -it api /bin/sh
 ```
 
-在容器内创建ML操作密钥：
+在容器内创建 ML 操作密钥：
 ```bash
 printf '%s\n%s\n' "$KEYRING_PASSWORD" "$KEYRING_PASSWORD" | inferenced keys add "$KEY_NAME" --keyring-backend file
 ```
 !!! note "重要"
-    不要运行此命令两次。
-    ML操作密钥（热密钥）每个服务器仅生成一次，必须在重启后保留。
+    请勿重复运行此命令。
+    ML 操作密钥（温密钥）每个服务器仅生成一次，必须在重启后保留。
 
-    - 如果意外删除或重新初始化，请遵循FAQ中的恢复说明："[我删除了热密钥](https://gonka.ai/FAQ/#i-deleted-the-warm-key)"。
-    - 重启节点时，请完全跳过此步骤——密钥已生成并持久存储在API容器内。
+    - 如果您意外删除或重新初始化，请遵循 FAQ 中的恢复说明： “[我删除了温密钥](https://gonka.ai/FAQ/#i-deleted-the-warm-key)”.
+    - 重启节点时，请完全跳过此步骤 — 密钥已生成并持久存储在 API 容器内。
 
 **示例输出：**
 ```
@@ -1191,7 +1230,7 @@ Account balance: 0
 
 !!! warning "账户已有GNK但尚未发送任何交易"
 
-    在大多数情况下，`inferenced register-new-participant` 可直接从 `api` 容器内注册您的主机。
+    在大多数情况下，`inferenced register-new-participant` 可以直接从 `api` 容器内注册您的主机。
 
     但存在一个已知的边缘情况：如果您的账户密钥地址已收到GNK但从未发送过交易，从容器内注册可能会失败，错误类似：
 
@@ -1229,7 +1268,7 @@ Account balance: 0
         --chain-id gonka-mainnet
     ```
 
-    `<node-url>` — 网络上任何已运行的节点（例如 `http://node2.gonka.ai:8000`）。不要使用您自己的节点URL——在此步骤中它尚未完全启动。
+    `<node-url>` — 网络上任何已运行的节点（例如 `http://node2.gonka.ai:8000`）。在此步骤中不要使用您自己的节点 URL — 它尚未完全启动。
 
 如果您使用自定义 `--keyring-dir` 创建了账户密钥，请在命令中添加 `--keyring-dir <path>`。
 
@@ -1272,9 +1311,9 @@ Block height: 174
 ```
 
 <!-- CONDITION START: data-show-when='["protocolHttps", "certMethodManual", "domainYes"]' -->
-#### 3.4. [服务器] 手动SSL证书设置
+#### 3.4. [服务器] 手动 SSL 证书设置
 
-如果您在上述问卷中选择了手动SSL证书设置，请按照以下步骤配置您的SSL证书：
+如果您在上述问卷中选择了手动 SSL 证书设置，请按照以下步骤配置您的 SSL 证书：
 
 ##### 准备目录
 
@@ -1282,7 +1321,7 @@ Block height: 174
 mkdir -p secrets/nginx-ssl secrets/certbot
 ```
 
-##### 生成证书（Docker化Certbot；DNS‑01）
+##### 生成证书（Dockerized Certbot；DNS‑01）
 
 ```bash
 DOMAIN=<FULL_DOMAIN_NAME>
@@ -1299,7 +1338,7 @@ docker run --rm -it \
 ```
 
 !!! note "DNS 挑战"
-    Certbot 将暂停并显示您在提供商处需要添加的 **TXT DNS** 记录。验证后，`cert.pem` 和 `private.key` 将出现在 `./secrets/nginx-ssl/` 中。
+    Certbot 将暂停并显示您需要在提供商处添加的 **TXT DNS** 记录。验证通过后，`cert.pem` 和 `private.key` 将出现在 `./secrets/nginx-ssl/` 中。
 
 ##### 验证证书文件
 
@@ -1309,7 +1348,7 @@ docker run --rm -it \
 ls -la secrets/nginx-ssl/
 ```
 
-您应该看到：
+您应看到：
 - `cert.pem`（完整链证书）
 - `private.key`（权限为 0600 的私钥）
 
@@ -1317,21 +1356,21 @@ ls -la secrets/nginx-ssl/
 - `SERVER_NAME=<FULL_DOMAIN_NAME>`
 - `SSL_CERT_SOURCE=./secrets/nginx-ssl`
 
-请在继续之前，使用您的实际域名编辑 `SERVER_NAME`。
+请在继续前使用您的实际域名编辑 `SERVER_NAME`。
 
 <!-- CONDITION END -->
 
-## [服务器] 启动全节点
+## [服务器] 启动完整节点
 
 最后，启动所有容器，包括 API：
 
 <!-- CONDITION START: data-show-when='["non-finished"]' -->
-!!! note "需要配置"
-    请先完成[上面的问卷](#quickstart-questionnaire)以生成启动命令。
+!!! note "配置所需"
+    请完成上面的[问卷](#quickstart-questionnaire)以生成启动命令。
     <!-- CONDITION END -->
 
     <!-- CONDITION START: data-show-when='["protocolHttp"]' -->
-    启动所有容器：
+    启动所有容器:
 
 ```bash
 source config.env && \
@@ -1340,7 +1379,7 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml up -d
 <!-- CONDITION END -->
 
 <!-- CONDITION START: data-show-when='["protocolHttps", "certMethodAuto"]' -->
-使用自动 SSL 证书管理启动所有容器：
+使用自动SSL证书管理启动所有容器:
 
 ```bash
 source config.env && \
@@ -1349,11 +1388,11 @@ docker compose --profile "ssl" \
   up -d
 ```
 
-`--profile "ssl"` 标志启用了 `proxy-ssl` 容器，该容器自动管理 SSL 证书。
+`--profile "ssl"` 标志启用了 `proxy-ssl` 容器，该容器自动管理SSL证书。
 <!-- CONDITION END -->
 
 <!-- CONDITION START: data-show-when='["protocolHttps", "certMethodManual", "domainYes"]' -->
-使用手动 SSL 证书启动所有容器：
+使用手动SSL证书启动所有容器:
 
 ```bash
 source config.env && \
@@ -1364,7 +1403,7 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml up -d
 ## 验证节点状态 {#verify-node-status}
 
 <!-- CONDITION START: data-show-when='["protocolHttps"]' -->
-验证 HTTPS 是否正常工作：
+验证HTTPS是否正常工作:
 
 ```bash
 curl -I https://<FULL_DOMAIN_NAME>:8443/health   # Expect: HTTP/2 200 OK
@@ -1376,22 +1415,22 @@ curl -I https://<FULL_DOMAIN_NAME>:8443/health   # Expect: HTTP/2 200 OK
 http://node2.gonka.ai:8000/v2/participants/<your-gonka-cold-address>
 ```
 
-您应该会看到 JSON 格式的参与者数据（`participant.address`、`participant.inferenceUrl`、`participant.status`）。
+您应该会看到JSON格式的参与者数据（`participant.address`、`participant.inferenceUrl`、`participant.status`）。
 
-要检查账户数据（`pubkey`、`balance`、`denom`），请使用：
+要检查账户数据（`pubkey`、`balance`、`denom`），请使用:
 ```
 http://node2.gonka.ai:8000/v2/accounts/<your-gonka-cold-address>
 ```
 
-当您的节点完成计算证明阶段（每 24 小时运行一次）后，您可以访问以下 URL 查看您的节点：
+一旦您的节点完成计算证明阶段（每24小时运行一次），您可以访问以下URL查看您的节点:
 ```bash
 http://node2.gonka.ai:8000/v1/epochs/current/participants
 ```
 
-您可以[在 MLNode 上自行模拟计算证明](https://gonka.ai/FAQ/#how-to-simulate-proof-of-compute-poc)，以确保在链上开始 PoC 阶段时一切正常运行。
+您可以[在MLNode上自行模拟计算证明](https://gonka.ai/FAQ/#how-to-simulate-proof-of-compute-poc)，以确保在链上开始PoC阶段时一切正常运行。
 
-您可以在该阶段之前关闭服务器，并在下一次计算证明开始前重新启动。
-要跟踪下一次计算证明会话何时开始，请查看此处的[仪表板](https://gonka.ai/wallet/dashboard/)：
+您可以在该阶段前关闭服务器，并在下一次计算证明开始前重新启动。
+要跟踪下一次计算证明会话何时开始，请查看此处的[仪表板](https://gonka.ai/wallet/dashboard/):
 ```
 http://node2.gonka.ai:8000/dashboard/gonka/validator
 ```
@@ -1400,7 +1439,7 @@ http://node2.gonka.ai:8000/dashboard/gonka/validator
 ```bash
 curl http://<PUBLIC_IP>:8000/chain-rpc/status
 ```
-在服务器上，您可以使用私有端点（从容器内部或如果 26657 绑定到 localhost）。
+在服务器上，您可以使用私有地址（从容器内部或如果26657绑定到localhost）。
 ```bash
 curl http://0.0.0.0:26657/status
 ```
@@ -1409,9 +1448,9 @@ curl http://0.0.0.0:26657/status
 curl http://node2.gonka.ai:8000/chain-rpc/status
 ```
 
-一旦您的节点在仪表板中可见，您可能还想更新您的公开资料（主机名、网站、头像）。这有助于其他参与者在网络中识别您的节点。您可以在[此处找到说明](https://gonka.ai/host/validator_info/)。
+一旦您的节点在仪表板中可见，您可能还想更新您的公开资料（主机名、网站、头像）。这有助于其他参与者在网络中识别您的节点。您可以在此处找到[说明](https://gonka.ai/host/validator_info/).
 
-## 为您的账户密钥充值（交易费用）{#fund-account-fees}
+## 为您的账户密钥充值（交易费用） {#fund-account-fees}
 
 **重要：费用由您的冷钱包支付。请在您的安全本地机器上执行转账和付费交易。**
 
@@ -1419,15 +1458,15 @@ curl http://node2.gonka.ai:8000/chain-rpc/status
 
 在下一个 PoC 窗口前为您的账户密钥地址充值。请将此余额与[第 5 节 存入抵押品](#5-local-machine-deposit-collateral)中锁定的抵押品分开——费用从可用余额中扣除；抵押品则存入抵押品模块。
 
-当前费用适用于以下消息类型：
+当前费用适用于以下消息类型:
 
 | 消息 | 涵盖内容 |
 |---------|----------------|
-| `MsgPoCV2StoreCommit` | 在计算证明期间提交 PoC v2 提交 |
+| `MsgPoCV2StoreCommit` | 在计算证明期间提交PoC v2提交 |
 | `MsgSubmitHardwareDiff` | 报告硬件/ML节点变更 |
-| `MsgDeclarePoCIntent` | 在引导窗口期间声明模型的意向 |
+| `MsgDeclarePoCIntent` | 在引导窗口期间声明模型意向 |
 | `MsgSetPoCDelegation` | 将PoC验证权重委托给其他参与者 |
-| `MsgRefusePoCDelegation` | 明确拒绝模型的PoC委托 |
+| `MsgRefusePoCDelegation` | 明确拒绝某个模型的PoC委托 |
 | `MsgDepositCollateral` | 存入抵押品（本节的后续步骤） |
 | `MsgWithdrawCollateral` | 在解绑期后提取抵押品 |
 
@@ -1437,14 +1476,14 @@ curl http://node2.gonka.ai:8000/chain-rpc/status
 
 `--gas auto`仅设置gas限额。请同时传递`--gas-prices 1ngonka`，或显式设置`--fees`金额。费用为空的付费交易会被拒绝并返回`insufficient fee`。
 
-收费组如下：
+收费组在链上：
 
 ```bash
 curl -s http://node2.gonka.ai:8000/chain-api/productscience/inference/inference/params \
   | jq '.params.fee_params | {enabled_fee_groups, groups: [.groups[] | {name, min_gas_price}]}'
 ```
 
-在主网上，`enabled_fee_groups`为`epoch`和`cosmos`，均为每gas 1 ngonka。未列在此列表中的组免费。
+在主网上，`enabled_fee_groups` 为 `epoch` 和 `cosmos`，每单位气体费用为 1 ngonka。未列在此列表中的组免费。
 
 在您的**本地机器**上获取您的冷钱包地址：
 
@@ -1454,7 +1493,7 @@ curl -s http://node2.gonka.ai:8000/chain-api/productscience/inference/inference/
 
 向该地址发送GNK。冷钱包账户的实际起始充值建议为**10 GNK**——足以覆盖数个周期的操作费用以及您从冷钱包签署的一次性设置交易（权限授权、委托、抵押品存入）。此外，[§3.3 授予权限](#33-local-machine-grant-permissions-to-ml-operational-key) 创建了一个**feegrant**，使ML操作密钥可从冷钱包支出费用，默认**支出限额为10 GNK**。该限额是feegrant支出的上限，发送更多GNK不会自动补充该限额。抵押品是独立的；参见[§5 存入抵押品](#5-local-machine-deposit-collateral)。
 
-确认转账已到账（替换`<your-gonka-cold-address>`）：
+确认转账已到账（替换 `<your-gonka-cold-address>`）：
 
 ```bash
 curl -s "http://node2.gonka.ai:8000/v2/accounts/<your-gonka-cold-address>" | jq '.balance, .denom'
@@ -1482,7 +1521,7 @@ curl -s http://127.0.0.1:9200/admin/v1/epoch-fee-budget | jq
 }
 ```
 
-**如何阅读：**
+**如何阅读它：**
 
 - **`budget_balance`** —— 仅针对**本周期**估算所需的**ngonka**数量（主要PoC、可能的确认PoC和硬件差异费用）。这是一个包含余量的上限值，而非精确账单。
 - **`spendable_balance`** —— 节点当前实际可用于支付费用的金额：冷钱包账户的可用余额，**受ML操作密钥剩余feegrant授权额度的限制**。
@@ -1498,7 +1537,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
 
 此检查**不包括**上述表格中的抵押品或一次性设置消息——仅涵盖当前周期的持续性PoC/硬件流量。
 
-### 为多个周期做规划
+### 为多个周期做计划
 
 该端点一次仅估算**一个周期**。费用随交易落地而消耗；未使用的GNK保留在您的冷钱包账户中，未使用的feegrant余量也保留在授权额度中，直至耗尽。
 
@@ -1506,7 +1545,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
 - **提前规划** —— 将`budget_balance`乘以您希望覆盖的周期数（例如，`budget_balance × 90`可覆盖主网上约三个月，每个周期约24小时）。确保冷钱包中保留足够数量的流动GNK，以及足够的剩余feegrant限额（每个授权默认**10 GNK**）。
 - **当`spendable_covers_budget`为false时** —— 若余额不足则补充冷钱包；若feegrant限额已用完，请刷新授权（下一节）。不存在“补充feegrant”的交易。
 
-### 当10 GNK授权额度耗尽时刷新feegrant
+### 当 10 GNK 授权额度用尽时刷新 feegrant
 
 `grant-ml-ops-permissions`创建了一个**feegrant**，使ML操作密钥（热钱包）可从您的账户密钥（冷钱包）支付费用，默认支出限额为**10 GNK**。Cosmos的feegrant没有更新/补充消息：当该授权额度耗尽（或过期）时，即使冷钱包仍有余额，API也无法提交付费交易。您必须**撤销**旧授权，然后**重新授权**以创建新的10 GNK限额。
 
@@ -1524,7 +1563,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
   --gas-prices 1ngonka
 ```
 
-3. 撤销确认后，重新授权：
+3. 撤销确认后，重新授予：
 
 ```bash
 ./inferenced tx inference grant-ml-ops-permissions \
@@ -1540,7 +1579,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
 
 如果已存在授权，`grant-ml-ops-permissions`将跳过创建新feegrant并提示您先撤销。成功重新授权后，使用`epoch-fee-budget`重新检查，直至`spendable_covers_budget`为`true`。
 
-## [本地机器] 存入抵押品
+## [本地机器] 存入抵押金
 
 **重要：请在创建账户密钥的安全本地机器上执行此步骤。**
 
@@ -1548,7 +1587,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
 
 > **关于时间的说明：** 验证节点状态仅确认您的容器正在运行且您的参与者已注册，并**不**意味着计算证明（PoC）已成功——PoC 每约 24 小时运行一次，只有在它完成后，您才能在 `$NODE_URL/v1/epochs/current/participants` 查看您的实际权重。以下两个选项允许您现在使用估算值存入，或等待首次 PoC 完成后使用精确数据存入。
 
-您无法提前知道您的 PoC 权重——它由您的硬件、网络当前规模和每个模型的系数决定。
+无法提前知道您的 PoC 权重 —— 它由您的硬件、网络当前规模和每模型系数决定。
 
 **选项 A — 现在存入（从第 1 个周期起获得完整权重）。** 查看网络中当前的权重分布，并存入足够覆盖上限的金额。您的节点在首次 PoC 时已具备抵押品。
 
@@ -1575,7 +1614,7 @@ echo "Recommended deposit (covers network max with 2x buffer): ${DEPOSIT} ngonka
 
 **选项 B — 等待首次 PoC 完成后再精确存入（损失一个周期 20% 的权重）。** 现在跳过此步骤，等待您的首次 PoC 阶段完成（每约 24 小时），然后在 `$NODE_URL/v1/epochs/current/participants` 查看您的实际权重，并使用您的实际权重替换 `MAX_WEIGHT` 重新运行上述脚本。从第二个周期开始，您的节点将以完整权重运行。
 
-从您的账户密钥存入抵押品（始终使用 `ngonka`）：
+从您的账户密钥存入抵押金（始终使用 `ngonka`）：
 
 ```bash
 ./inferenced tx collateral deposit-collateral ${DEPOSIT}ngonka \
@@ -1597,9 +1636,9 @@ curl -s "$NODE_URL/chain-api/productscience/inference/collateral/collateral/$MY_
 
 存款是累积的——如果您的权重增加，可以稍后使用另一个 `deposit-collateral` 补充。要释放未使用的抵押品，请使用 `withdraw-collateral`（需经过解绑期，默认为1个周期）。
 
-有关 slashing、提款和参数调优的详细信息，请参阅 [抵押品文档](https://gonka.ai/host/collateral/)。
+有关 slashing、提取和参数调优的详细信息，请参阅 [抵押金文档](https://gonka.ai/host/collateral/)。
 
-## 可选：PoC 委托与拒绝 {#optional-poc-delegation-and-refusal}
+## 可选：PoC委托与拒绝 {#optional-poc-delegation-and-refusal}
 
 请在您的 Host 注册、ML 运营密钥获授权，并且您能够 [验证](#verify-node-status) 参与情况后使用本节——通常在您的**本地机器**上使用**账户（冷）密钥**（`gonka-account-key`）操作。此处内容并非启动容器所必需；仅当您**不**在自己的 GPU 上运行所有治理批准的模型，而必须**委托** PoC 投票给其他参与者、**拒绝**委托，或与 `params` 比较时间时适用。
 
@@ -1614,13 +1653,13 @@ export KEY="gonka-account-key"
 export KEYRING_BACKEND="file"
 ```
 
-检查治理参数（罚金、`penalty_start_epoch` 等）：
+检查治理参数（罚金、`penalty_start_epoch`等）：
 
 ```bash
 ./inferenced query inference params --node "$NODE" -o json
 ```
 
-**检查您的 PoC 委托/拒绝/意图状态**（所有模型）：
+**检查您的PoC委托/拒绝/意图状态**（所有模型）：
 
 ```bash
 MY_ADDR="$(./inferenced keys show "$KEY" -a --keyring-backend "$KEYRING_BACKEND")"
@@ -1709,9 +1748,9 @@ MODEL="deepseek-ai/DeepSeek-V4-Flash-0731"
 }
 ```
 
-记下您的节点最后工作的周期索引。
+记住您的节点最后工作的周期索引。
 
-在同一 JSON 响应中查找：
+在同一JSON响应中查找：
 ```
 "next_epoch_stages": {
   ...
@@ -1720,7 +1759,7 @@ MODEL="deepseek-ai/DeepSeek-V4-Flash-0731"
 ```
 此区块编号表示您可申领奖励的区块之后。但请注意，您现在应立即禁用每个 ML 节点（无需等待此区块才禁用您的 ML 节点）。
 
-禁用每个 ML 节点。
+禁用每个ML节点。
 
 ```
 curl -X POST http://<api_node_static_ip>:<admin_port>/admin/v1/nodes/<id>/disable
@@ -1758,11 +1797,11 @@ Output:
 
 验证移除与权重。如果您禁用了所有节点，则您的参与者应不再出现在活跃参与者列表中。若您仍能看到自己的参与者，说明网络仍期望您参与当前周期，若此时禁用节点，您可能会错过推理，从而影响您的声誉。
 
-确保您位于 `gonka/deploy/join` 文件夹中。要停止所有运行的容器：
+确保您位于`gonka/deploy/join`文件夹中。要停止所有运行的容器：
 ```
 docker compose -f docker-compose.yml -f docker-compose.mlnode.yml down
 ```
-此操作将停止并移除 `docker-compose.yml` 和 `docker-compose.mlnode.yml` 文件中定义的所有服务，除非明确配置，否则不会删除卷或数据。
+此操作将停止并移除`docker-compose.yml`和`docker-compose.mlnode.yml`文件中定义的所有服务，除非显式配置，否则不会删除卷或数据。
 
 ### 如何清理您的节点（完全重置）
 
@@ -1773,12 +1812,12 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml down
 rm -rf .inference .dapi .tmkms
 ```
 
-2. (可选) 清除模型权重缓存：
+2. （可选）清除模型权重缓存：
 ```bash
 rm -rf $HF_HOME
 ```
 
 !!! note 
-    删除 `$HF_HOME` 将需要从 Hugging Face 重新下载大型模型文件，或重新挂载 NFS 缓存。
+    删除 `$HF_HOME` 将需要从 Hugging Face 重新下载大型模型文件或重新挂载 NFS 缓存。
 
     **需要帮助？** 请访问 [常见问题页面](https://gonka.ai/FAQ/) 获取答案，或加入 [Discord 服务器](https://discord.gg/REcpeYc7P7) 获取一般咨询、技术问题或安全问题的支持。

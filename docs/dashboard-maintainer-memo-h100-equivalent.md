@@ -4,7 +4,7 @@ The H100 equivalent should answer a practical question. How many H100 GPUs would
 
 ## Why change the current calculation?
 
-The dashboard maintainer memo for v0.2.16 describes a method that divides the network’s total reward weight by the median reward weight per H100. For each qualifying node, it multiplies the node’s PoC weight by the model’s coefficient and divides by the number of H100s the node reports.
+The [dashboard maintainer memo for v0.2.16](dashboard-maintainer-memo-v0.2.16-h100.md){target=_blank} describes a method that divides the network’s total reward weight by the median reward weight per H100. For each qualifying node, it multiplies the node’s PoC weight by the model’s coefficient and divides by the number of H100s the node reports.
 
 Unusually high or low reward weights per H100 can move the median. With similar total network reward weight, a higher median makes the network look smaller in H100 terms, and a lower median makes it look larger.
 

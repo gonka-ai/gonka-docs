@@ -180,7 +180,7 @@ AllowedIPs = 0.0.0.0/0
 PersistentKeepalive = 25
 ```
 
-`Table = off` 会保持节点自身的路由不变，因此 SSH 不受影响。
+`Table = off` 保持节点自身的路由不变，因此SSH不受影响。
 
 **3. 在两台机器上启动隧道:**
 
@@ -189,7 +189,7 @@ systemctl enable --now wg-quick@wg0
 ping -c 3 10.9.0.1        # from the node
 ```
 
-**4. 检查隧道实际承载的数据包大小。** 在 VPS 上运行：
+**4. 检查隧道实际承载的包大小。** 从VPS运行：
 
 ```bash
 for s in 1252 1212 1172; do ping -M do -c 2 -W 1 -s $s 10.9.0.2 >/dev/null 2>&1 && echo "$((s+28)) ok" || echo "$((s+28)) FAIL"; done
@@ -205,13 +205,13 @@ curl -s -m 20 -o /dev/null -w "small: %{http_code} in %{time_total}s\n" http://F
 curl -s -m 20 -o /dev/null -w "large: %{http_code} in %{time_total}s\n" -X POST http://F_IP:8000/v1/chat/completions -H 'Content-Type: application/json' --data-binary @/tmp/big.txt
 ```
 
-两者都必须在几秒内响应。大请求返回错误状态是正常的。超时或 `000` 表示数据包大小仍不正确。
+两者都必须在几秒内响应。大请求返回错误状态是正常的。超时或 `000` 表示包大小仍不正确。
 
-**6. 按上述规则切换地址**，使用 `http://F_IP:8000` 和 `tcp://F_IP:5000`。
+**6. 切换地址**，如上文规则所述，使用 `http://F_IP:8000` 和 `tcp://F_IP:5000`。
 
 **7. 在新地址完成一次完整 PoC 后，** 关闭节点旧公共地址上的 8000 和 5000 端口。
 
-回滚方法：使用旧地址发送交易，恢复 `config.env`，重新创建 `api` 和 `node`，并运行 `wg-quick down wg0`。
+要回滚：使用旧地址发送交易，恢复 `config.env`，重新创建 `api` 和 `node`，并运行 `wg-quick down wg0`。
 
 **运行注意事项**
 

@@ -1,6 +1,6 @@
 # Gonka host protection guide (DDoS)
 
-This guide helps hosts protect their nodes against DDoS attacks. It covers the protection layers, the recommended baseline, an optional behaviour-based blocker, three ways to put protection in front of the node, how to check that it works, and what to do during an attack.
+This guide helps hosts protect their nodes against DDoS attacks. It covers the protection layers, the recommended baseline, an optional behaviour-based blocker, two ways to put protection in front of the node, how to check that it works, and what to do during an attack.
 
 ## Protection layers
 
@@ -19,6 +19,9 @@ Protection works in layers. Each layer handles what the one before it lets throu
 Recommended for every host. Setup takes about 15 minutes and does not change how the network reaches your node.
 
 1. **Firewall.** In your provider's firewall, open ports 5000 and 8000 to everyone, 9100 only to your own ML nodes, and 22 only to your own IPs. Close the rest. Use the provider's firewall: host firewalls such as UFW do not apply to ports published by Docker. If you changed the default ports, use your own.
+
+    If you serve the API over HTTPS (`NGINX_MODE=https` or `both`), treat port 8443 the same as 8000 throughout this guide: open it in the firewall and add it to the tunnel rules in Option B.
+
 2. **Limit new connections per address.** Run once on the node, from the `deploy/join` directory. The rule drops new connections from any single address above 50 per second, so a flood from one source does not reach the node.
 
     If your node is behind your own reverse proxy or a CDN, do not add this rule on the node: all clients would arrive from the proxy's addresses and share one limit. Limit connections on the proxy instead.
@@ -92,19 +95,17 @@ CrowdSec reads logs on the server, detects hostile behaviour such as SSH brute f
 
 - **Baseline or Option A:** on the network node.
 - **Option B:** on the VPS, where client addresses are visible. Use `FORWARD` in place of `DOCKER-USER` in step 2.
-- **Option C:** the node sees Cloudflare addresses on ports 8000 and 5000, so use CrowdSec for SSH only.
 
 If another host reports that it cannot reach your node, look for its address in `sudo cscli decisions list -a`. Add it to the allowlist, then remove the existing block with `sudo cscli decisions delete --ip <address>`.
 
 ## Put protection in front of the node
 
-The baseline covers the common cases. For large network-level floods, add one of these options. Options A and B are the main routes; Option C applies mainly to hosts that already use Cloudflare Enterprise.
+The baseline covers the common cases. For large network-level floods, add one of these options.
 
 | Option | Fits when | Effort | Cost |
 | --- | --- | --- | --- |
 | A. Move the network node to a protected provider | The network node runs apart from the GPU machines | Low | A server at the new provider |
 | B. Protected VPS in front, tunnel to the node | The node cannot move, or everything runs on one machine | Medium | A small VPS |
-| C. Cloudflare Spectrum | You already have a Cloudflare Enterprise contract | Low | High, by quote |
 
 ### Rules for every option
 
@@ -219,14 +220,6 @@ To roll back: send the transaction with the old address, restore `config.env`, r
 - All incoming traffic passes through the VPS. Monitor it and keep a spare ready.
 - The node's proxy sees real client addresses through the VPS, so its own per-client limits keep working.
 - The connection limit on the VPS, 50 new connections per second per address, is a starting value. Raise it if several of your legitimate clients share one public address.
-
-### Option C: Cloudflare with a paid Spectrum subscription
-
-Cloudflare's standard proxy (Free, Pro and Business plans) supports a fixed list of web ports, which does not include 8000, and does not carry P2P traffic on port 5000. Cloudflare Spectrum covers both: it forwards any TCP port to your node without reading the content.
-
-- **Plan.** Custom TCP ports need an Enterprise plan with Spectrum as a paid add-on; see [Spectrum protocols per plan](https://developers.cloudflare.com/spectrum/protocols-per-plan/). The price is by quote from Cloudflare sales. It is typically the most expensive of the three options.
-- **Setup.** Create one Spectrum application for TCP 8000 and one for TCP 5000, both pointing at your node. Set `PUBLIC_URL` and `P2P_EXTERNAL_ADDRESS` to the Spectrum hostname. Move the node to a new IP and allow ports 8000 and 5000 on it only from [Cloudflare's IP ranges](https://www.cloudflare.com/ips/).
-- **Limits.** Spectrum covers incoming traffic only: your node's outgoing connections still show its real IP to other nodes. The node's proxy sees Cloudflare addresses rather than client addresses, so its per-client rate limits apply to Cloudflare addresses, not to individual clients.
 
 ## Check that it works
 

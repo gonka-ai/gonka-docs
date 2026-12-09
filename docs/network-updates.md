@@ -8,6 +8,43 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 9, 2026
+
+**Gonka v0.2.17 is ready for [review](https://github.com/gonka-ai/gonka/pull/2036)!**
+
+It goes to governance on Sunday evening (UTC).
+
+**• Decode PoC**
+
+Today, Proof of Compute measures only prefill, the phase where the model reads the prompt. Prefill can be tuned at the expense of decode, the phase where the response is generated. Decode PoC measures decode, so a node tuned for fast inference is also the node that scores well. In this upgrade it runs as a trial, and weights stay on prefill.
+
+**• Security fixes**
+
+- Cosmos SDK and CometBFT: vulnerability fixes, plus CosmWasm and IBC updates.
+- BLS/DKG: interim fixes. Each DKG dealer now has to prove its commitments, and zero shares are rejected.
+- PoC validation: the number of validations one participant can submit is capped, and only hosts with voting power for the model can submit them.
+
+**• Registration**
+
+Unfunded registration is retired. A funded account registers with `MsgSubmitNewParticipant`, which pays a one-time 500,000 gas surcharge (0.0005 GNK).
+
+**• Fees for contracts and IBC**
+
+Until now, these transactions paid no fee and could declare any gas limit. They now pay 1,000 ngonka per gas, with a 10M gas limit.
+
+IBC relayer operators must raise the Gonka gas price to at least 1,000 ngonka before the upgrade height. Otherwise every relay transaction will be rejected.
+
+How Decode PoC is rolled out:
+
+1. On-chain proposal for the v0.2.17 upgrade.
+2. Upgrade to v0.2.17. Decode PoC runs as a trial, once per epoch, with no effect on weights.
+3. A separate proposal to make Decode PoC the main scheme.
+4. From then on, PoC runs only on MLNode images with Decode PoC support.
+
+**Actions required from hosts:**
+
+- [Review](https://github.com/gonka-ai/gonka/pull/2036) the upgrade proposal on GitHub and leave your comments.
+
 ## November 11, 2026
 
 **A new version of DevShard is now available, bringing** **improvements to network performance, stability, and security.**

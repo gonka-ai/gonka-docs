@@ -1317,6 +1317,47 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml up -d
 ```
 <!-- CONDITION END -->
 
+## Install the v0.2.16-post5 node patch {#install-v0216-post5}
+
+<!-- TEMPORARY: remove this section once the v0.2.17 upgrade is live on mainnet. -->
+
+!!! warning "Temporary step, until the v0.2.17 upgrade"
+    Mainnet nodes run `v0.2.16-post5`, a security patch of the chain node. The `node` image in `docker-compose.yml` is an earlier v0.2.16 build, so install the patch by hand once the containers are up.
+
+Make sure you are in the `gonka/deploy/join` folder, the one that contains `.inference`.
+
+Download the binary and verify it:
+
+```bash
+sudo mkdir -p .inference/cosmovisor/upgrades/v0.2.16-post5/bin/
+
+wget -q -O inferenced-amd64.zip \
+'https://github.com/millcreek-rd/gonka-public/releases/download/release%2Fv0.2.16-post5/inferenced-amd64.zip' && \
+echo "b72076aedf021870d8095ed8ef21766757370232a00e9aa9d7ba67cce209e716 inferenced-amd64.zip" | sha256sum --check && \
+sudo unzip -o -j inferenced-amd64.zip -d .inference/cosmovisor/upgrades/v0.2.16-post5/bin/ && \
+sudo chmod 755 .inference/cosmovisor/upgrades/v0.2.16-post5/bin/inferenced && \
+echo "9d6d8a4f0abaee37218097a3ea618d37f9d3dc4c557cc4f056369ad5f6316dfe .inference/cosmovisor/upgrades/v0.2.16-post5/bin/inferenced" | sudo sha256sum --check
+```
+
+Continue only if both checks print `OK`. Then switch the node to the new binary:
+
+```bash
+docker stop node && \
+sudo rm -f .inference/data/upgrade-info.json && \
+sudo rm -rf .inference/cosmovisor/current && \
+sudo ln -sf upgrades/v0.2.16-post5 .inference/cosmovisor/current && \
+docker start node
+```
+
+Check the result:
+
+```bash
+readlink .inference/cosmovisor/current   # upgrades/v0.2.16-post5
+docker logs --tail 50 node               # blocks keep advancing, no errors
+```
+
+The binary and its checksums are published in the [v0.2.16-post5 release](https://github.com/millcreek-rd/gonka-public/releases/tag/release/v0.2.16-post5).
+
 ## Verify Node Status {#verify-node-status}
 
 <!-- CONDITION START: data-show-when='["protocolHttps"]' -->

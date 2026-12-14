@@ -52,6 +52,8 @@ nav:
 - Contributor:
   - Bounty program: bounty-program.md
   - Report a Vulnerability: report-vulnerability.md
+  - Integrate a new accelerator: contributor/hardware-integration.md
+  - Release a new model: contributor/model-release-experiments.md
 - Wallet:
   - Create a Gonka account: wallet/create-account.md
   - Wallet & transfer guide: wallet/wallet-and-transfer-guide.md

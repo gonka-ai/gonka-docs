@@ -8,6 +8,64 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 16, 2026
+
+**Gonka v0.2.17 is ready for voting!**
+
+[Proposal 124, Upgrade Proposal: v0.2.17](https://node3.gonka.ai/dashboard/gonka/gov/124)
+
+**Main feature: Decode PoC**
+
+Today, Proof of Compute measures only prefill, the phase where the model reads the prompt. Prefill can be tuned at the expense of decode, the phase where the response is generated. Decode PoC measures decode, so a node tuned for fast inference is also the node that scores well.
+
+How it rolls out:
+
+1. Hosts vote on the v0.2.17 upgrade.
+2. After the upgrade, Decode PoC runs as a trial once per epoch. Weights stay on prefill.
+3. A separate proposal makes Decode PoC the main scheme.
+4. From then on, PoC runs only on MLNode images with Decode PoC support.
+
+**Also in this upgrade**
+
+Security fixes for Cosmos SDK, CometBFT and CosmWasm, interim BLS/DKG fixes, fees for contract and IBC transactions, and the end of unfunded registration.
+
+**IBC relayer operators:** raise the Gonka gas price to at least 1,000 ngonka before the upgrade height, or every relay transaction will be rejected.
+
+**Hosts:** set up the latest MLNode image, [ghcr.io/gonka-ai/mlnode:4.0.0-sigma5](https://github.com/orgs/gonka-ai/packages/container/package/mlnode) (or `4.0.0-sigma5-cu12` for an NVIDIA driver older than 580).
+
+[Full details and the decode compatibility check](https://github.com/gonka-ai/gonka/pull/2036).
+
+**Please cast your vote!**
+
+**How to vote**
+
+If you do not have direct access to the key that holds voting power, or want another key to vote on your behalf, see [the guide](https://gonka.ai/FAQ/#what-should-i-do-if-i-cannot-vote-because-i-do-not-have-access-to-the-cold-key-or-if-i-want-another-key-to-vote-on-my-behalf) on granting governance voting permission from a cold key to a warm key.
+
+```shell
+# options: yes | no | no_with_veto | abstain
+inferenced tx gov vote 124 yes \
+  --from <COLD_KEY_NAME> \
+  --keyring-backend file \
+  --unordered --timeout-duration=60s \
+  --gas=2000000 --gas-adjustment=5.0 \
+  --node <NODE_URL>/chain-rpc/ \
+  --chain-id gonka-mainnet \
+  --yes
+```
+
+You can change your vote until voting closes, the last one counts.
+
+**Deadlines**
+
+- Voting ends: December 17, 2026 at 09:28 UTC / December 17, 2026 at 1:28 AM PST
+- Proposed upgrade height: 7585000
+- Estimated upgrade time: December 17, 2026 at ~14:10 UTC / December 17, 2026 at ~6:10 AM PST
+
+**Attention**
+
+- Please plan to be online during the upgrade window so that any follow-up steps or mitigation instructions can be applied promptly.
+- During upgrades, Cosmovisor creates a full state backup in the `.inference/data` directory; ensure sufficient disk space is available. Guidance on safely removing old backups is available in [the documentation](https://gonka.ai/FAQ/#how-much-free-disk-space-is-required-for-a-cosmovisor-update-and-how-can-i-safely-remove-old-backups-from-the-inference-directory).
+
 ## December 9, 2026
 
 **Gonka v0.2.17 is ready for [review](https://github.com/gonka-ai/gonka/pull/2036)!**

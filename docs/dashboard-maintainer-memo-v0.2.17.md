@@ -28,7 +28,7 @@ During the transition, the first Confirmation PoC (cPoC) of each epoch runs a De
 
 Read `recipe.scheme` and `recipe.tracking` from each event in `confirmation_poc_events/{epoch_index}`. A Decode event with `tracking = true` is a trial.
 
-Starting with v0.2.17, the chain [deletes validation records for completed cPoCs](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/inference-chain/x/inference/keeper/confirmation_poc_cleanup.go#L80-L100) after the configured retention period. If your dashboard shows voting history, fetch and store the votes before the records expire. Query `poc_v2_validations_for_stage/{block_height}` using the event’s [`trigger_height`](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/inference-chain/x/inference/module/confirmation_poc.go#L581-L588) as `block_height`.
+Starting with v0.2.17, the chain [deletes validation records for completed cPoCs](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/inference-chain/x/inference/keeper/confirmation_poc_cleanup.go#L80-L100) after the configured retention period, currently one epoch: votes are removed once the next epoch starts. This also applies to past cPoCs. The chain starts deleting the existing history right after the upgrade height (7585000), so export any votes you want to keep before then. Query `poc_v2_validations_for_stage/{block_height}` using the event’s [`trigger_height`](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/inference-chain/x/inference/module/confirmation_poc.go#L581-L588) as `block_height`.
 
 Switching regular PoC to Decode requires a separate governance vote.
 

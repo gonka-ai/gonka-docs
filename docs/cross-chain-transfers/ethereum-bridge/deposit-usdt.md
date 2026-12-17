@@ -75,9 +75,13 @@ export WUSDT_CONTRACT="gonka1CW20WrappedUSDTAddress"
   --from <your_key_name> \
   --chain-id gonka-mainnet \
   --gas auto --gas-adjustment 2.0 \
+  --gas-prices 1000ngonka \
   -y \
   --node http://node1.gonka.ai:8000/chain-rpc/
 ```
+
+!!! note
+    From **v0.2.17**, contract transactions cost 1,000 ngonka per gas. The fee is the gas limit × 1,000 ngonka, and unused gas is not refunded. The sending account needs enough spendable GNK to pay it. For example, a 300,000 gas limit costs 0.3 GNK.
 
 #### Example Output
 ```text

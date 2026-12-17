@@ -296,7 +296,8 @@ IBC withdrawals transfer assets directly from Gonka back to Cosmos destination c
         localChannel,
         undefined, // timeoutHeight
         Number(timeoutTimestamp) / 1_000_000_000, // timeoutTimestamp in seconds
-        { amount: [], gas: '200000' } // Fee
+        // From v0.2.17, IBC transactions on Gonka cost 1,000 ngonka per gas
+        { amount: [{ denom: 'ngonka', amount: '200000000' }], gas: '200000' } // Fee: 0.2 GNK
       );
       
       return response.transactionHash;
@@ -465,6 +466,7 @@ To support these nodes, sign the transaction manually, pre-generate the transact
 ```typescript
 import { toHex } from '@cosmjs/encoding';
 import { sha256 } from '@cosmjs/crypto';
+import { coins } from '@cosmjs/stargate';
 import { TxRaw } from 'cosmjs-types/cosmos/tx/v1beta1/tx';
 
 async function signAndBroadcastWithIndexerFallback(
@@ -472,8 +474,14 @@ async function signAndBroadcastWithIndexerFallback(
   senderAddress: string,
   messages: any[]
 ): Promise<{ transactionHash: string; hasEvents: boolean }> {
-  // Sign manually using customRegistry
-  const txRaw = await client.sign(senderAddress, messages, 'auto', '');
+  // From v0.2.17, contract calls (CW-20 withdrawals) cost 1,000 ngonka per gas.
+  // MsgRequestBridgeMint (GNK -> WGNK) stays free.
+  const isContractCall = messages.some((m) => m.typeUrl === '/cosmwasm.wasm.v1.MsgExecuteContract');
+  const gas = Math.ceil((await client.simulate(senderAddress, messages, '')) * 1.5);
+  const fee = { amount: isContractCall ? coins(gas * 1000, 'ngonka') : [], gas: String(gas) };
+
+  // Sign manually using customRegistry. sign() needs an explicit fee, it does not accept 'auto'.
+  const txRaw = await client.sign(senderAddress, messages, fee, '');
   const txBytes = TxRaw.encode(txRaw).finish();
   
   // Pre-calculate Tx Hash (SHA-256)

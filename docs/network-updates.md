@@ -8,6 +8,58 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 17, 2026
+
+**Upgrade v0.2.17: Pre-download binaries**
+
+The v0.2.17 upgrade proposal has passed on-chain governance and the upgrade is now scheduled.
+
+- Upgrade height: 7585000
+- Estimated upgrade time: December 17, 2026 at ~13:40 UTC / December 17, 2026 at ~5:40 AM PST
+
+At current block times, the upgrade height is expected to be reached earlier than in the voting announcement. Please plan for ~13:40 UTC.
+
+The proposal is available on [GitHub](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/proposals/governance-artifacts/update-v0.2.17/README.md) and [on-chain](https://node3.gonka.ai/dashboard/gonka/gov/124).
+
+Pre-downloading binaries in advance may help avoid relying on GitHub availability during the upgrade window.
+
+**Before the upgrade:**
+
+- Pre-download both binaries below. The API builds the new BLS proofs, so it has to run v0.2.17 before the first DKG after the upgrade.
+- IBC relayer operators: raise the Gonka gas price to at least 1,000 ngonka before the upgrade height, or every relay transaction will be rejected.
+- Cosmovisor creates a full state backup in the `.inference/data` directory during the upgrade; ensure sufficient disk space is available. Guidance on safely removing old backups is available in [the documentation](https://gonka.ai/FAQ/#how-much-free-disk-space-is-required-for-a-cosmovisor-update-and-how-can-i-safely-remove-old-backups-from-the-inference-directory).
+- Please plan to be online during the upgrade window so that any follow-up steps can be applied promptly.
+
+Run from the directory that already contains `.dapi` and `.inference`.
+```
+# 1. Create Directories
+sudo mkdir -p .dapi/cosmovisor/upgrades/v0.2.17/bin \
+              .inference/cosmovisor/upgrades/v0.2.17/bin && \
+
+# 2. DAPI: Download -> Verify -> Unzip directly to bin -> Make Executable
+wget -q -O decentralized-api.zip "https://github.com/gonka-ai/gonka/releases/download/release%2Fv0.2.17/decentralized-api-amd64.zip" && \
+echo "cde958ee564c0cce3ec5f3ca113896575589e8ea862a54c80a87a1d037001a78 decentralized-api.zip" | sha256sum --check && \
+sudo unzip -o -j decentralized-api.zip -d .dapi/cosmovisor/upgrades/v0.2.17/bin/ && \
+sudo chmod +x .dapi/cosmovisor/upgrades/v0.2.17/bin/decentralized-api && \
+echo "DAPI Installed and Verified" && \
+
+# 3. Inference: Download -> Verify -> Unzip directly to bin -> Make Executable
+sudo rm -rf inferenced.zip .inference/cosmovisor/upgrades/v0.2.17/bin/ && \
+wget -q -O inferenced.zip "https://github.com/gonka-ai/gonka/releases/download/release%2Fv0.2.17/inferenced-amd64.zip" && \
+echo "72d353f643c2c0638bc5fd367d9149802b979aca88f4029a3fb5279412fcf3ff inferenced.zip" | sha256sum --check && \
+sudo unzip -o -j inferenced.zip -d .inference/cosmovisor/upgrades/v0.2.17/bin/ && \
+sudo chmod +x .inference/cosmovisor/upgrades/v0.2.17/bin/inferenced && \
+echo "Inference Installed and Verified" && \
+
+# 4. Cleanup and Final Check
+rm decentralized-api.zip inferenced.zip && \
+echo "--- Final Verification ---" && \
+sudo ls -l .dapi/cosmovisor/upgrades/v0.2.17/bin/decentralized-api && \
+sudo ls -l .inference/cosmovisor/upgrades/v0.2.17/bin/inferenced && \
+echo "221bb64fec6b5cee729b7ed9dd0b3180e5119ac8b948bd29560840b681ee555c .dapi/cosmovisor/upgrades/v0.2.17/bin/decentralized-api" | sudo sha256sum --check && \
+echo "eacddd3fb4b1e53cd18c688b459cb2456ba929689d31f7473274e5079979f98d .inference/cosmovisor/upgrades/v0.2.17/bin/inferenced" | sudo sha256sum --check
+```
+
 ## December 16, 2026
 
 **Gonka v0.2.17 is ready for voting!**

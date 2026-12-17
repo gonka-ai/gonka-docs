@@ -1,18 +1,18 @@
 !!! warning "桥暂时不可用"
-    由于正在调查的事件，Gonka–Ethereum 桥已暂停。请勿在进一步通知前使用该桥。请关注官方公告获取更新。
+    由于正在调查的事件，Gonka–Ethereum 桥已暂停。请勿在进一步通知前使用该桥。请关注官方公告以获取更新。
 
 # 技术集成指南：交易所与桥接小部件
 
-本指南为希望在自己的自定义仪表板中重新创建交易所与桥接小部件的社区开发者提供技术规范、架构设计和实施步骤。
+本指南为希望在自己的自定义仪表板中重新创建交易所与桥接小部件的社区开发者提供了技术规范、架构设计和实施步骤。
 
 ---
 
-## 架构概述
+## 架构概览
 
-为防止结构混乱，存款和取款的资产流程被拆分为两个独立的流程。
+为避免结构混乱，存款和取款的资产流动被拆分为两个独立的流程。
 
 ### A. 存款流程（EVM 到 Gonka）及地址推导
-在存款过程中，代币将在以太坊上被锁定，并根据发送方 EVM 公钥推导出的 Cosmos 地址在 Gonka 上铸造等值的封装代币。这是可能出现地址推导不匹配的地方：
+在存款过程中，代币在以太坊上被锁定，并根据发送方 EVM 公钥推导出的 Cosmos 地址在 Gonka 上铸造等值的封装代币。这是可能出现地址推导不匹配的地方：
 
 ```mermaid
 %%{init: { 'themeVariables': { 'signalColor': 'var(--md-default-fg-color)', 'signalTextColor': 'var(--md-default-fg-color)' } } }%%
@@ -32,7 +32,7 @@ sequenceDiagram
 ```
 
 ### B. 取款/解封装流程（Gonka 到 EVM）
-在取款过程中，代币将在 Cosmos 端被销毁，验证者 BLS 签名将被轮询，然后在以太坊端被申领（铸造）：
+在取款过程中，代币在 Cosmos 端被销毁，验证者 BLS 签名被轮询，然后在以太坊端被申领（铸造）：
 
 ```mermaid
 %%{init: { 'themeVariables': { 'signalColor': 'var(--md-default-fg-color)', 'signalTextColor': 'var(--md-default-fg-color)' } } }%%
@@ -63,9 +63,9 @@ sequenceDiagram
 ## 存款功能
 
 ### A. IBC 存款（Cosmos 到 Gonka）
-IBC 存款直接将资产从 Cosmos 源链（例如 Osmosis、Cosmos Hub、Injective）传输到 Gonka。
+IBC 存款直接将资产从 Cosmos 源链（例如 Osmosis、Cosmos Hub、Injective）转移到 Gonka。
 
-1. **启用并连接源链**：查询 Keplr 获取源链凭证。
+1. **启用并连接源链**：查询 Keplr 以获取源链凭证。
     ```typescript
     async function connectSourceChain(chainId: string) {
       const walletProvider = (window as any).keplr;
@@ -102,7 +102,7 @@ IBC 存款直接将资产从 Cosmos 源链（例如 Osmosis、Cosmos Hub、Injec
     }
     ```
 
-3. **执行 IBC 转账**：从源链发起标准 CosmJS `MsgTransfer`。
+3. **执行 IBC 转账**：从源链分发标准 CosmJS `MsgTransfer`。
     ```typescript
     import { SigningStargateClient } from '@cosmjs/stargate';
 
@@ -139,13 +139,13 @@ IBC 存款直接将资产从 Cosmos 源链（例如 Osmosis、Cosmos Hub、Injec
 ### B. EVM 桥接存款（EVM 到 Gonka）
 EVM 存款涉及在 EVM 源链上锁定 ERC-20 资产，以在 Gonka 上铸造相应的代币。交易流程需要以下步骤：
 
-1. **验证 EVM 地址密钥不匹配**：验证活动的 EVM 地址推导出的 Cosmos 地址是否与连接的 Keplr 公钥匹配。
+1. **验证 EVM 地址密钥不匹配**：验证活动 EVM 地址推导出的 Cosmos 地址是否与已连接的 Keplr 公钥匹配。
 
 > **警告：EVM 地址密钥不匹配**  
-    > 当用户通过标准软件助记词种子连接时，其 EVM 钱包（MetaMask）使用币种类型 `60` 推导地址，而其 Cosmos 钱包（Keplr）使用币种类型 `118` 或 `1200` 推导地址。 
+    > 当用户通过标准软件助记词种子短语连接时，其 EVM 钱包（MetaMask）使用币种类型 `60` 推导地址，而其 Cosmos 钱包（Keplr）使用币种类型 `118` 或 `1200` 推导地址。 
     > * 由于这些推导路径不同，其 EVM 公钥和 Cosmos 公钥**不匹配**。
     > * 以太坊桥接合约捕获存款 EVM 地址的公钥，并将代币铸造到**直接从该 EVM 公钥推导出的 Bech32 地址**上。
-    > * 如果发生助记词推导不匹配，代币将被铸造到与用户活动 Keplr 钱包**完全不同**的 Cosmos 地址上。资金并非永久丢失——用户仍可从助记词（币种类型 `60`）推导出以太坊私钥，并用其访问接收的 Gonka 账户——但这需要大多数用户不会预期的手动密钥推导步骤。
+    > * 如果发生助记词推导不匹配，代币将被铸造到与用户活动 Keplr 钱包**完全不同的** Cosmos 地址上。资金并非永久丢失——用户仍可从助记词（币种类型 `60`）推导出以太坊私钥，以访问接收的 Gonka 账户——但这需要大多数用户不会预期的手动密钥推导步骤。
 
 **解决方案：密钥验证清单**  
     在允许用户存款前，请执行以下验证：
@@ -233,10 +233,10 @@ EVM 存款涉及在 EVM 源链上锁定 ERC-20 资产，以在 Gonka 上铸造�
     }
     ```
 
-4. **执行 ERC-20 转账**：生成 ERC-20 `transfer(bridgeAddress, amount)` ABI 调用负载，并通过 EVM 提供商将其发送到 ERC-20 代币合约地址。
+4. **执行 ERC-20 转账**：生成 ERC-20 `transfer(bridgeAddress, amount)` ABI 调用负载，并通过 EVM 提供商将其分发到 ERC-20 代币合约地址。
 
 > **警告：**  
-    > 存款 ERC-20 代币时，**不要**直接向桥接合约地址发送原始交易。相反，您必须将**ERC-20 代币合约地址**作为接收方（`to`），并传递代表 `transfer(bridgeContractAddress, amount)` 函数调用的编码数据负载。
+    > 存款 ERC-20 代币时，请**不要**直接向桥接合约地址发送原始交易。相反，您必须将**ERC-20 代币合约地址**作为接收方（`to`），并传递代表 `transfer(bridgeContractAddress, amount)` 函数调用的编码数据负载。
 
     ```typescript
     // 1. Manually encode the ERC-20 transfer(address to, uint256 value) function call
@@ -266,10 +266,10 @@ EVM 存款涉及在 EVM 源链上锁定 ERC-20 资产，以在 Gonka 上铸造�
 ## 取款功能
 
 ### A. IBC 取款（Gonka 到 Cosmos）
-IBC 取款将资产直接从 Gonka 传输回 Cosmos 目标链（例如 Osmosis、Cosmos Hub、Injective）。
+IBC 取款直接将资产从 Gonka 转移回 Cosmos 目标链（例如 Osmosis、Cosmos Hub、Injective）。
 
 1. **解析本地通道**：查询 Gonka RPC 通道列表元数据（`/ibc/core/channel/v1/channels`）以解析目标链的通道。
-2. **执行 IBC 转账**：在 Gonka 链上发起标准 CosmJS `MsgTransfer`。
+2. **执行 IBC 转账**：在 Gonka 链上分发标准 CosmJS `MsgTransfer`。
 
     ```typescript
     import { SigningStargateClient } from '@cosmjs/stargate';
@@ -296,7 +296,8 @@ IBC 取款将资产直接从 Gonka 传输回 Cosmos 目标链（例如 Osmosis�
         localChannel,
         undefined, // timeoutHeight
         Number(timeoutTimestamp) / 1_000_000_000, // timeoutTimestamp in seconds
-        { amount: [], gas: '200000' } // Fee
+        // From v0.2.17, IBC transactions on Gonka cost 1,000 ngonka per gas
+        { amount: [{ denom: 'ngonka', amount: '200000000' }], gas: '200000' } // Fee: 0.2 GNK
       );
       
       return response.transactionHash;
@@ -306,10 +307,10 @@ IBC 取款将资产直接从 Gonka 传输回 Cosmos 目标链（例如 Osmosis�
 ---
 
 ### B. EVM 桥接取款（多阶段解封装）
-将代币从 Gonka 解封装回以太坊是一个异步过程，包含三个独立步骤，且必须在执行前进行关键验证：
+将代币从 Gonka 解封装回以太坊是一个异步过程，包含三个独立步骤，且必须在执行前完成关键验证：
 
-#### 前提条件：桥接纪元同步验证
-为确保取款成功处理，请在启动解封装交易流程前，验证以太坊桥接合约纪元是否与当前 Gonka 链纪元同步。如果桥接落后，您必须提示用户在桥接合约上注册缺失的纪元。
+#### 前提：桥接纪元同步验证
+为确保取款成功处理，请在开始解封装交易流程前，验证以太坊桥接合约纪元是否与当前 Gonka 链纪元同步。如果桥接落后，您必须提示用户在桥接合约上注册缺失的纪元。
 
 ```typescript
 import { ethers } from 'ethers';
@@ -395,7 +396,7 @@ async function syncMissingEpochs(
 
 ##### **A. 自定义注册表设置**
 
-如果您使用自定义注册表来签署自定义消息类型（如 `MsgRequestBridgeMint`），您**必须**同时注册标准 CosmWasm 类型（如包含 `/cosmwasm.wasm.v1.MsgExecuteContract` 的 `wasmTypes`）。未注册会导致 CW-20 交易期间出现“未注册类型 URL”错误。
+如果您使用自定义注册表来签署自定义消息类型（如 `MsgRequestBridgeMint`），您**必须**同时注册标准 CosmWasm 类型（例如包含 `/cosmwasm.wasm.v1.MsgExecuteContract` 的 `wasmTypes`）。否则，在 CW-20 交易期间将出现“未注册类型 URL”错误。
 
 ```typescript
 import { Registry } from '@cosmjs/proto-signing';
@@ -422,7 +423,7 @@ const customRegistry = new Registry([
 ```
 
 ##### **B. 消息构造**
-根据待拆封的资产，构建原生拆封消息或CW-20执行消息：
+根据要拆封的资产，构建原生拆封消息或CW-20执行消息：
 
 ```typescript
 // 1. For Native GNK -> WGNK:
@@ -460,11 +461,12 @@ const msg = {
 ##### **C. 本地交易哈希计算与索引器回退**
 在交易索引被禁用的Cosmos节点上（`tx_index = "off"`），通过 `client.broadcastTx()` 广播交易可能会抛出 `transaction indexing is disabled` 错误，即使交易已成功提交。
 
-为支持这些节点，请手动签署交易，本地预生成交易哈希（通过对签署的 `TxRaw` 字节进行SHA-256计算），并捕获索引器错误：
+为支持这些节点，请手动签名交易，本地预生成交易哈希（通过对签名的 `TxRaw` 字节进行SHA-256计算），并捕获索引器错误：
 
 ```typescript
 import { toHex } from '@cosmjs/encoding';
 import { sha256 } from '@cosmjs/crypto';
+import { coins } from '@cosmjs/stargate';
 import { TxRaw } from 'cosmjs-types/cosmos/tx/v1beta1/tx';
 
 async function signAndBroadcastWithIndexerFallback(
@@ -472,8 +474,14 @@ async function signAndBroadcastWithIndexerFallback(
   senderAddress: string,
   messages: any[]
 ): Promise<{ transactionHash: string; hasEvents: boolean }> {
-  // Sign manually using customRegistry
-  const txRaw = await client.sign(senderAddress, messages, 'auto', '');
+  // From v0.2.17, contract calls (CW-20 withdrawals) cost 1,000 ngonka per gas.
+  // MsgRequestBridgeMint (GNK -> WGNK) stays free.
+  const isContractCall = messages.some((m) => m.typeUrl === '/cosmwasm.wasm.v1.MsgExecuteContract');
+  const gas = Math.ceil((await client.simulate(senderAddress, messages, '')) * 1.5);
+  const fee = { amount: isContractCall ? coins(gas * 1000, 'ngonka') : [], gas: String(gas) };
+
+  // Sign manually using customRegistry. sign() needs an explicit fee, it does not accept 'auto'.
+  const txRaw = await client.sign(senderAddress, messages, fee, '');
   const txBytes = TxRaw.encode(txRaw).finish();
   
   // Pre-calculate Tx Hash (SHA-256)
@@ -495,10 +503,10 @@ async function signAndBroadcastWithIndexerFallback(
 ---
 
 #### 阶段2：请求ID解析与BLS签名轮询
-当Gonka上的燃烧交易完成后，您需要提取 `request_id` 和 `epoch_id` 来轮询验证者的签名。
+当Gonka上的燃烧交易完成时，您需要提取 `request_id` 和 `epoch_id` 来轮询验证者的签名。
 
-##### **A. 获取请求详情（基于事件 vs. 历史回退）**
-如果RPC节点启用了交易索引，您可以直接从交易事件中读取 `request_id`。否则，您必须查询编排器的状态历史端点以查找请求。
+##### **A. 获取请求详情（基于事件 vs. 历史记录回退）**
+如果RPC节点启用了交易索引，您可以直接从交易事件中读取 `request_id`。否则，您必须查询协调器的状态历史端点以查找请求。
 
 ```typescript
 // 1. Event-based Resolution (Indexing Enabled)
@@ -696,7 +704,7 @@ async function mintOnEthereum(
 
 为防止用户在浏览器崩溃、网络断开或标签页关闭时丢失交易状态，强烈建议（但非必需）实现**弹性缓存模式**：
 
-1. **写入缓存**：在广播阶段1之前立即执行：
+1. **写入缓存**：在广播阶段1之前立即进行：
     ```typescript
     const cacheKey = `pending_unwrap_${userCosmosAddress}`;
     localStorage.setItem(cacheKey, JSON.stringify({
@@ -708,24 +716,24 @@ async function mintOnEthereum(
     }));
     ```
 2. **更新缓存**：当Gonka交易广播时，以及当 `request_id` 解析时。
-3. **挂载时**：检查 `localStorage.getItem(cacheKey)` 是否存在。如果找到，显示一个**"检测到待处理交易"**卡片，允许用户选择：
-    * **恢复交易**：恢复状态并直接跳转至阶段2（轮询BLS签名）或阶段3（EVM铸造）。
-    * **放弃**：清除 `localStorage` 键。
+3. **挂载时**：检查 `localStorage.getItem(cacheKey)` 是否存在。如果找到，显示一个**“检测到待处理交易”**卡片，允许用户选择：
+    * **恢复交易**：恢复状态并直接跳转到阶段2（轮询BLS签名）或阶段3（EVM铸造）。
+    * **丢弃**：清除 `localStorage` 键。
 
 ---
 ## 代币列表解析与元数据收集
 
-为确保无缝的用户体验，小工具会动态查询并解析来自Cosmos和以太坊链的可用资产及其元数据（符号、小数位）。
+为确保无缝的用户体验，小工具会动态查询并从Cosmos和以太坊链上解析可用资产及其元数据（符号、小数位）。
 
 ### A. 存款代币列表（`allDepositTokens`）
 
-存款下拉菜单显示用户可以桥接到Gonka的资产列表。此列表通过合并和解析已批准代币及WGNK的元数据构建：
+存款下拉菜单显示用户可以桥接到Gonka的资产列表。此列表通过合并并解析批准代币和WGNK的元数据构建：
 
-* **已批准代币注册表**：从后端注册表获取可交易/可桥接代币列表：`GET {nodeUrl}/productscience/inference/inference/approved_tokens_for_trade`。
-* **动态WGNK注入**：获取当前桥接合约地址（`GET {nodeUrl}/productscience/inference/inference/bridge_addresses/ethereum`）。如果解析的桥接合约地址（WGNK）不在已批准代币列表中，请动态追加 `WGNK`（带9位小数），以允许用户包装原生GNK。
+* **批准代币注册表**：从后端注册表获取可交易/可桥接代币列表：`GET {nodeUrl}/productscience/inference/inference/approved_tokens_for_trade`。
+* **动态WGNK注入**：获取当前桥接合约地址（`GET {nodeUrl}/productscience/inference/inference/bridge_addresses/ethereum`）。如果解析的桥接合约地址（WGNK）不在批准代币列表中，则动态追加 `WGNK`（带9位小数），以允许用户包装原生GNK。
 * **符号与小数位解析**：
     * **Cosmos（IBC）**：将资产与离线元数据映射匹配，或查询Cosmos链的银行元数据：`GET {nodeUrl}/cosmos/bank/v1beta1/denoms_metadata/{denom}`。
-    * **以太坊（桥接）**：通过原始 `eth_call` 操作（`0x95d89b41` 用于 `symbol()`，`0x313ce567` 用于 `decimals()`）查询公共EVM RPC节点。
+    * **以太坊（桥接）**：通过原始 `eth_call` 操作（`0x95d89b41` 对应 `symbol()`，`0x313ce567` 对应 `decimals()`）查询公共EVM RPC节点。
 
 #### 实现示例
 ```typescript
@@ -794,7 +802,7 @@ function parseBytes32OrString(hex: string): string {
 
 ### B. 提现代币列表（`withdrawableTokens`）
 
-提现下拉菜单显示用户钱包中可从Gonka桥出的资产列表。构建此列表需要结合三个子操作以合并不同的代币来源：
+提现下拉菜单显示用户钱包中可从Gonka桥出的资产列表。构建此列表需要结合三个子操作以合并不同代币来源：
 
 * **Cosmos包装余额（CW-20）**：通过REST API端点 `GET {nodeUrl}/productscience/inference/inference/wrapped_token_balances/{walletAddress}` 查询用户在Gonka链上的CW-20包装代币余额。
 
@@ -833,7 +841,7 @@ function parseBytes32OrString(hex: string): string {
     }
     ```
 
-    为每个合约地址获取元数据（符号、名称、小数位），请对 `token_info` 执行智能合约查询：
+    要获取每个合约地址的元数据（符号、名称、小数位），请对 `token_info` 执行智能合约查询：
 
 `GET {nodeUrl}/cosmwasm/wasm/v1/contract/{contractAddress}/smart/eyJ0b2tlbl9pbmZvIjp7fX0=`
     *(其中 `eyJ0b2tlbl9pbmZvIjp7fX0=` 是 `{"token_info":{}}` 的 Base64 编码)***示例响应**：
@@ -867,7 +875,7 @@ function parseBytes32OrString(hex: string): string {
     "pagination": { "next_key": null, "total": "2" }
   }
   ```
-* **动态GNK注入**：获取用户的原生GNK（质押代币）余额。如果存在，则将其动态注入可提现代币列表中（映射为以太坊桥接的解包装操作），以便用户将GNK解包装为WGNK。
+* **动态GNK注入**：获取用户的原生GNK（质押代币）余额。如果存在，则将其动态注入可提现代币列表（映射为以太坊桥接的解包操作），以便用户将GNK解包为WGNK。
 
 #### 实现示例
 要构建最终的可提现代币列表，请获取余额并将其合并：

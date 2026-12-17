@@ -40,11 +40,11 @@ The dashboard supports the full set of transfers without using the CLI:
 | Bridge type | Direction | Processing time | Gas paid in |
 |---|---|---|---|
 | ETH Bridge (ERC-20) | Ethereum → Gonka | ~15–20 min (waits for Ethereum finalization) | ETH |
-| ETH Bridge (ERC-20) | Gonka → Ethereum | ~1–5 min | ETH |
+| ETH Bridge (ERC-20) | Gonka → Ethereum | ~1–5 min | GNK and ETH |
 | GNK Bridge | Gonka → Ethereum (mint WGNK) | ~1–5 min | ETH |
 | GNK Bridge | Ethereum → Gonka (burn WGNK) | ~15–20 min | ETH |
 | IBC | Kava → Gonka | ~1–3 min | KAVA |
-| IBC | Gonka → Kava | ~1–3 min | GNK (0 fee) |
+| IBC | Gonka → Kava | ~1–3 min | GNK |
 
 ---
 
@@ -304,7 +304,7 @@ Keplr will open a **Confirm Transaction** popup for the Gonka chain. Review the 
 === "ERC-20 (USDC)"
 
     - **Message type** — `Execute Wasm Contract` call to the wrapped token's CW-20 contract with a `withdraw` payload.
-    - **Tx Fee** — 0 GNK.
+    - **Tx Fee** — paid in GNK from **v0.2.17**. Keplr shows the exact amount. The screenshot below was taken before v0.2.17 and shows 0 GNK.
 
     <a href="/images/bridge_withdraw_9.png" target="_blank"><img src="/images/bridge_withdraw_9.png" style="width:500px; height:auto;"></a>
 
@@ -312,7 +312,7 @@ Keplr will open a **Confirm Transaction** popup for the Gonka chain. Review the 
 
     - **Message type** — `IBC Transfer`.
     - **Amount and destination** — e.g. "Send 0.1 USDt (Kava/channel-5) to kava1… via channel-5".
-    - **Tx Fee** — 0 GNK.
+    - **Tx Fee** — paid in GNK from **v0.2.17**. Keplr shows the exact amount. The screenshot below was taken before v0.2.17 and shows 0 GNK.
 
     <a href="/images/bridge_ibc_withdraw_2.png" target="_blank"><img src="/images/bridge_ibc_withdraw_2.png" style="width:500px; height:auto;"></a>
 

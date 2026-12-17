@@ -26,16 +26,12 @@ Initiate the withdrawal transaction using CLI:
   --from <your_key_name> \
   --chain-id gonka-mainnet \
   --gas auto --gas-adjustment 2.0 \
-  --gas-prices 1000ngonka \
   -y \
   --node http://node1.gonka.ai:8000/chain-rpc/
 ```
 
-!!! note
-    From **v0.2.17**, contract transactions cost 1,000 ngonka per gas. The fee is the gas limit × 1,000 ngonka, and unused gas is not refunded. The sending account needs enough spendable GNK to pay it. A withdrawal uses more gas than a token transfer on Gonka.
-
 !!! tip
-    If `--gas auto` produces an incorrect gas estimation, check the returned status for the required gas limit and pass it explicitly with `--gas`.
+    If `--gas auto` produces an incorrect gas estimation, check the returned status for the required gas limit and explicitly pass it (e.g., `--gas 200000`).
 
 #### Expected Output
 ```text

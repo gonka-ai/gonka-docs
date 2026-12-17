@@ -1234,7 +1234,7 @@ exit
 - If you created your Account Key with a custom `--keyring-dir`, add `--keyring-dir <path>` to the command.
 - The command will prompt `confirm transaction before signing and broadcasting [y/N]:` — type `y` to proceed.
 
-Creating a participant charges a one-time **500,000 gas** fee from the `onboarding` fee group (1 ngonka per gas when that group is enabled in upgrade 2.17). Use `--gas auto` (or a limit of at least ~700,000) so the create does not fail with `out of gas`. Updating an existing participant's URL or keys does **not** charge that creation gas again. The Account Key must already hold GNK ([step 3.0](#30-local-machine-fund-your-account-key)) or the transaction fails with `account … not found`.
+Creating a participant charges a one-time **500,000 gas** fee from the `onboarding` fee group (1 ngonka per gas from **v0.2.17**). Use `--gas auto` (or a limit of at least ~700,000) so the create does not fail with `out of gas`. Updating an existing participant's URL or keys does **not** charge that creation gas again. The Account Key must already hold GNK ([step 3.0](#30-local-machine-fund-your-account-key)) or the transaction fails with `account … not found`.
 
 **Step 3.** Confirm the participant exists:
 
@@ -1433,7 +1433,7 @@ Fees currently apply to the following message types:
 
 Contract calls (`MsgExecuteContract`, `MsgStoreCode`, `MsgInstantiateContract`, `MsgMigrateContract`) are charged through the `wasm` group from **v0.2.17**. They are not host duties and are not part of the epoch fee budget below.
 
-Other protocol-duty traffic (for example routine inference, PoC validation, seed submission, reward claims, and BLS) stays free. Bank sends, authz grants, and feegrant revoke/grant are in the `cosmos` group and cost 1 ngonka per gas. CosmWasm transactions — bridge wrap/unwrap, community-sale purchases, any `tx wasm execute/store/instantiate` — are in the `wasm` group and also cost 1 ngonka per gas. The only fee-free contract call is buying GNK from the liquidity pool (`purchase_with_native` paid with an approved IBC token, or a cw20 `send` from a bridge-wrapped token into the pool) with a gas limit of at most `500000`; any other message sent to the pool pays. Governance votes stay free. Always use the `ngonka` denomination for balances and fees.
+Other protocol-duty traffic (for example routine inference, PoC validation, seed submission, reward claims, and BLS) stays free. Bank sends, authz grants, and feegrant revoke/grant are in the `cosmos` group and cost 1 ngonka per gas. CosmWasm transactions (withdrawals of bridged ERC-20 tokens, community-sale purchases, any `tx wasm execute/store/instantiate`) are in the `wasm` group and cost 1,000 ngonka per gas: a call with a 300,000 gas limit costs 0.3 GNK. Use `--gas-prices 1000ngonka` for them. Bridging GNK to Ethereum (`MsgRequestBridgeMint`) stays free. The only fee-free contract call is buying GNK from the liquidity pool (`purchase_with_native` paid with an approved IBC token, or a cw20 `send` from a bridge-wrapped token into the pool) with a gas limit of at most `500000`; any other message sent to the pool pays. Governance votes stay free. Always use the `ngonka` denomination for balances and fees.
 
 The chain withdraws `gas limit × price` for a paid transaction. `--gas 2000000` at 1 ngonka per gas is 0.002 GNK. Keep a manual limit in that range. A limit of billions of gas withdraws billions of ngonka from the account, even when the transaction uses little gas. The chain rejects a fee above **100 GNK**. Any fee under that cap is still charged in full.
 
@@ -1446,7 +1446,7 @@ curl -s http://node2.gonka.ai:8000/chain-api/productscience/inference/inference/
   | jq '.params.fee_params | {enabled_fee_groups, groups: [.groups[] | {name, min_gas_price}]}'
 ```
 
-On mainnet, `enabled_fee_groups` is `epoch` and `cosmos` up to v0.2.16; from **v0.2.17** it is `epoch`, `cosmos`, `wasm`, and `onboarding`, each at 1 ngonka per gas. `onboarding` covers `MsgSubmitNewParticipant` (one-time 500,000 gas on create). A group that is absent from that list stays free.
+On mainnet, `enabled_fee_groups` is `epoch` and `cosmos` up to v0.2.16. **v0.2.17** adds `wasm`, `ibc`, `onboarding`, `devshard` and `vesting`. The price is 1 ngonka per gas for `epoch`, `cosmos`, `onboarding` and `devshard`, 100 for `vesting`, and 1,000 for `wasm` and `ibc`. `onboarding` covers `MsgSubmitNewParticipant` (one-time 500,000 gas on create). A group that is absent from that list stays free.
 
 Get your cold account address on your **local machine**:
 

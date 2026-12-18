@@ -1317,47 +1317,6 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml up -d
 ```
 <!-- CONDITION END -->
 
-## 安装 v0.2.16-post5 节点补丁 {#install-v0216-post5}
-
-<!-- TEMPORARY: remove this section once the v0.2.17 upgrade is live on mainnet. -->
-
-!!! warning "临时步骤，直至 v0.2.17 升级在主网上线"
-    主网节点运行 `v0.2.16-post5`，这是链节点的安全补丁。`docker-compose.yml` 中的 `node` 镜像是较早的 v0.2.16 版本，因此在容器启动后需手动安装此补丁。
-
-    确保您位于 `gonka/deploy/join` 文件夹中，该文件夹包含 `.inference`。
-
-    下载二进制文件并验证:
-
-```bash
-sudo mkdir -p .inference/cosmovisor/upgrades/v0.2.16-post5/bin/
-
-wget -q -O inferenced-amd64.zip \
-'https://github.com/millcreek-rd/gonka-public/releases/download/release%2Fv0.2.16-post5/inferenced-amd64.zip' && \
-echo "b72076aedf021870d8095ed8ef21766757370232a00e9aa9d7ba67cce209e716 inferenced-amd64.zip" | sha256sum --check && \
-sudo unzip -o -j inferenced-amd64.zip -d .inference/cosmovisor/upgrades/v0.2.16-post5/bin/ && \
-sudo chmod 755 .inference/cosmovisor/upgrades/v0.2.16-post5/bin/inferenced && \
-echo "9d6d8a4f0abaee37218097a3ea618d37f9d3dc4c557cc4f056369ad5f6316dfe .inference/cosmovisor/upgrades/v0.2.16-post5/bin/inferenced" | sudo sha256sum --check
-```
-
-仅当两项检查均输出 `OK` 时才继续。然后将节点切换至新二进制文件:
-
-```bash
-docker stop node && \
-sudo rm -f .inference/data/upgrade-info.json && \
-sudo rm -rf .inference/cosmovisor/current && \
-sudo ln -sf upgrades/v0.2.16-post5 .inference/cosmovisor/current && \
-docker start node
-```
-
-检查结果:
-
-```bash
-readlink .inference/cosmovisor/current   # upgrades/v0.2.16-post5
-docker logs --tail 50 node               # blocks keep advancing, no errors
-```
-
-二进制文件及其校验和已发布在 [v0.2.16-post5 发布版](https://github.com/millcreek-rd/gonka-public/releases/tag/release/v0.2.16-post5) 中。
-
 ## 验证节点状态 {#verify-node-status}
 
 <!-- CONDITION START: data-show-when='["protocolHttps"]' -->

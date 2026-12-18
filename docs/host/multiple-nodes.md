@@ -85,10 +85,10 @@ On the other servers, we run only the inference node, and for that, follow the i
 
 Clone the repository with the base deploy scripts:
 ```
-git clone https://github.com/gonka-ai/gonka.git -b deploy/mlnode-4.0.0-sigma3
+git clone https://github.com/gonka-ai/gonka.git -b main
 ```
 
-The [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) branch pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3` and ships the `node-config-*.json` files for MiniMax M2.7, DeepSeek V4 Flash, and GLM-5.3-Flash. See the [Host Quickstart](./quickstart.md#server-download-deployment-files) for the CUDA 12 image tag and `POC_BATCH_SIZE_DEFAULT` values.
+The [`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) branch pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5` and ships the `node-config-*.json` files for MiniMax M2.7, DeepSeek V4 Flash, and GLM-5.3-Flash. See the [Host Quickstart](./quickstart.md#server-download-deployment-files) for the CUDA 12 image tag and `POC_BATCH_SIZE_DEFAULT` values.
 
 **1.2. (Optional) Pre-download Model Weights to Hugging Face Cache (HF_HOME)**
 

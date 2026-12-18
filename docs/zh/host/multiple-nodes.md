@@ -85,10 +85,10 @@ http://node2.gonka.ai:8000/v1/epochs/current/participants
 
 克隆包含基础部署脚本的仓库：
 ```
-git clone https://github.com/gonka-ai/gonka.git -b deploy/mlnode-4.0.0-sigma3
+git clone https://github.com/gonka-ai/gonka.git -b main
 ```
 
-[`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) 分支固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3`，并为 MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 提供 `node-config-*.json` 文件。有关 CUDA 12 镜像标签和 `POC_BATCH_SIZE_DEFAULT` 值，请参阅 [Host Quickstart](./quickstart.md#server-download-deployment-files)。
+[`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) 分支固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5`，并为 MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 提供 `node-config-*.json` 文件。有关 CUDA 12 镜像标签和 `POC_BATCH_SIZE_DEFAULT` 值，请参阅 [Host Quickstart](./quickstart.md#server-download-deployment-files)。
 
 **1.2.（可选）预先下载模型权重到 Hugging Face 缓存（HF_HOME）**
 

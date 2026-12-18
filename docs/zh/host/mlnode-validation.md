@@ -84,7 +84,7 @@ CLI 标志 `--tp-size`、`--max-model-len`、`--extra-arg`、`--dtype` 用于在
 
 ## 预置部署配置位于 `deploy/join/`
 
-该仓库提供与常见 GPU 类型匹配的 `node-config-*.json` 文件。当前集合连同 MLNode `4.0.0-sigma3` 位于 [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) 分支上：
+该仓库提供与常见 GPU 类型匹配的 `node-config-*.json` 文件。当前集合连同 MLNode `4.0.0-sigma5` 位于 [`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) 分支上：
 
 - `deploy/join/node-config-qwen235B-B200.json` (历史 Qwen3-235B 布局；该模型未在主网上线)
 - `deploy/join/node-config-kimik26-B200.json` (Kimi K2.6；非 PoC 模型)
@@ -106,7 +106,7 @@ CLI 标志 `--tp-size`、`--max-model-len`、`--extra-arg`、`--dtype` 用于在
 - `deploy/join/node-config-glm53flash-B200.json`
 - `deploy/join/node-config-glm53flash-B300.json`
 
-同一分支还提供这些文件的 `decode-max` 和 `prefill-max` 变体；参见 [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/docs/mlnode-configs.md)。
+同一分支还提供这些文件的 `decode-max` 和 `prefill-max` 变体；参见 [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/main/docs/mlnode-configs.md)。
 
 这些配置也在 [Host 快速入门](./quickstart.md) 中内联复现。
 

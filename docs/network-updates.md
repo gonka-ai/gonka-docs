@@ -10,6 +10,32 @@
 
 ## December 17, 2026
 
+**UPGRADE EXECUTED: v0.2.17 is now live on mainnet**
+
+The on-chain governance vote for [Upgrade Proposal v0.2.17](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/proposals/governance-artifacts/update-v0.2.17/README.md) (proposal id 124) has concluded.
+
+The proposal was APPROVED, and the upgrade was successfully executed on the mainnet at block 7585000 on December 17, 2026 at ~13:38 UTC. Block production resumed at ~13:42 UTC, and the network is producing blocks normally.
+
+**What changed**
+
+- **Decode PoC trial.** The first Confirmation PoC of each epoch now also runs decode as a trial. Regular PoC and reward weights stay on prefill. A separate governance proposal will make decode the main scheme.
+- **Security fixes** for the Cosmos SDK, CometBFT and CosmWasm, together with all fixes from v0.2.16-post4 and v0.2.16-post5, plus interim BLS/DKG and bridge fixes.
+- **Contract and IBC fees.** Contract and IBC transactions now pay at least 1,000 ngonka per gas, with a gas limit of 10,000,000 per transaction.
+- **Registration.** Unfunded registration is retired. A funded account registers with `MsgSubmitNewParticipant`.
+
+**Action items**
+
+**Hosts**
+
+1. Make sure both `inferenced` and `decentralized-api` run v0.2.17.
+2. Set up the latest MLNode image, `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5` (or `4.0.0-sigma5-cu12` for an NVIDIA driver older than 580), so your nodes are ready when Decode PoC becomes the main scheme.
+
+**IBC relayer operators**
+
+Use a Gonka gas price of at least 1,000 ngonka. Relay transactions with a lower gas price are rejected.
+
+## December 17, 2026
+
 **Upgrade v0.2.17: Pre-download binaries**
 
 The v0.2.17 upgrade proposal has passed on-chain governance and the upgrade is now scheduled.

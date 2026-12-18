@@ -13,7 +13,7 @@
   PoC 插件 `gonka-poc` 的服务。
 - **主机在模型上证明其计算能力。** 每个周期，主机运行证明计算（PoC），采用
 解码方案：一个 *nonce* 包含 256 个合成提示标记和 256 步模型解码，每层后进行种子反射和种子专家路由；每步后隐藏状态被量化为 16 个点之一，点序列即为证据。其他主机重新计算 200 个 nonce 的样本。当验证者与主机声称的点的*偏差*超过模型容差 τ 时，该 nonce 为*不匹配*；使用期望诚实率 `p_mismatch` 的二项式检验判断诚实或欺诈。τ 需足够宽松以适应不同 GPU 上的诚实主机，同时足够严格以检测模型的廉价替代品。参见
-  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/upgrade-v0.2.17/docs/gonka_poc_decode.md) 关于 `upgrade-v0.2.17` 和
+  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/main/docs/gonka_poc_decode.md) 和
   [`binom-stattest.md`](https://github.com/gonka-ai/gonka/blob/main/docs/binom-stattest.md)。
 - **服务推理被随机抽查。** 另一个主机使用其自身的模型重放响应，
 response 的令牌已强制执行。自 devshard v6.1 起，投票由种子采样检查进行，"the
@@ -56,7 +56,7 @@ response 的令牌已强制执行。自 devshard v6.1 起，投票由种子采�
 
 `Model.units_of_compute_per_token`、`v_ram`、`throughput_per_nonce` 和 `context_window` 由发布经理设置；MiniMax M2.7 注册为 10000、320 和 5000。
 
-从以下位置复制代码：模型记录及其在 `inference-chain/app/upgrades/v0_2_13/upgrades.go` 中的 PoC 块（`minimaxGovernanceModel`、`minimaxPoCModelConfig`）；`v0_2_17/poc_decode.go` 中三个当前模型在 `upgrade-v0.2.17` 上的解码参数（`decodePoCTemplates`）。
+从以下位置复制代码：模型记录及其在 `inference-chain/app/upgrades/v0_2_13/upgrades.go` 中的 PoC 块（`minimaxGovernanceModel`、`minimaxPoCModelConfig`）；`v0_2_17/poc_decode.go` 中三个当前模型的解码参数（`decodePoCTemplates`）。
 
 ## 硬件
 
@@ -104,7 +104,7 @@ response 的令牌已强制执行。自 devshard v6.1 起，投票由种子采�
 
 为什么：它为每个配置文件设置PoC批次，并作为系数的输入。
 
-如何：在预热后，每个vLLM实例在所有服务器实例同时运行的情况下，测量每分钟处理的nonce数量，直至达到KV缓存容量上限。脚本从参考值读取PoC参数，因此在测量前，需先使用E10命令在一台主机上生成参考值。脚本的decode选项设置为 `upgrade-v0.2.17`。
+如何：在预热后，每个vLLM实例在所有服务器实例同时运行的情况下，测量每分钟处理的nonce数量，直至达到KV缓存容量上限。脚本从参考值读取PoC参数，因此在测量前，需先使用E10命令在一台主机上生成参考值。
 
 ```text
 python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \

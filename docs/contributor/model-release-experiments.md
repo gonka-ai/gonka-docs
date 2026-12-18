@@ -21,7 +21,7 @@ The network needs four things from a model, and every experiment below serves on
   the model's tolerance τ; a binomial test with the expected honest rate `p_mismatch` decides between
   honest and fraud. τ has to be loose enough for honest hosts on different GPUs and tight enough to catch a
   cheaper substitute of the model. See
-  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/upgrade-v0.2.17/docs/gonka_poc_decode.md) on `upgrade-v0.2.17` and
+  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/main/docs/gonka_poc_decode.md) and
   [`binom-stattest.md`](https://github.com/gonka-ai/gonka/blob/main/docs/binom-stattest.md).
 - **Served inference is spot-checked.** Another host replays a response through its own model with the
   response's tokens enforced. Since devshard v6.1 the vote is cast by the seeded-sampling check, "the
@@ -79,7 +79,7 @@ release manager; MiniMax M2.7 was registered with 10000, 320 and 5000.
 
 Code to copy from: the model record and its PoC block in `inference-chain/app/upgrades/v0_2_13/upgrades.go`
 (`minimaxGovernanceModel`, `minimaxPoCModelConfig`); the decode parameters of the three current models in
-`v0_2_17/poc_decode.go` on `upgrade-v0.2.17` (`decodePoCTemplates`).
+`v0_2_17/poc_decode.go` (`decodePoCTemplates`).
 
 ## Hardware
 
@@ -143,8 +143,7 @@ Why: it sets the PoC batch of every profile and is the input of the coefficient.
 
 How: nonces per minute over PoC batches up to what the KV cache holds, after a warm-up, per vLLM instance
 and with all instances of a server running at once. The script reads the PoC parameters from a reference,
-so compute a first reference on one host with the command of E10 before measuring. The decode option of
-the scripts is on `upgrade-v0.2.17`.
+so compute a first reference on one host with the command of E10 before measuring.
 
 ```text
 python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \

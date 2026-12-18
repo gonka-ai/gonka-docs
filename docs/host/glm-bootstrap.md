@@ -11,7 +11,7 @@ For the wider context of multi-model PoC mechanics, see [Multi-Model PoC](./mult
     From epoch **394**, hosts without an explicit choice for `zai-org/GLM-5.3-Flash` risk the 15% `no_participation_penalty` each epoch. If you will serve it, submit `PoCIntent` and deploy. If you will not, submit **delegation** (preferred if you trust a GLM host) or **refusal**. Refusal avoids the 15% miss but still applies the 10% `refusal_penalty`. Hosts that already chose DIRECT, DELEGATE, or REFUSE do not need to resubmit.
 
 !!! warning "Current MLNode image and node configs"
-    Deploy GLM-5.3-Flash from the [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) branch: it pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3` (`4.0.0-sigma3-cu12` for NVIDIA drivers older than 580) and ships the `node-config-glm53flash-*.json` files. See [Quickstart](./quickstart.md#server-download-deployment-files). The `feat/glm-5-3-flash-release` branch and the `3.1.0` images named in the original bootstrap ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)) are no longer the current deployment path.
+    Deploy GLM-5.3-Flash from the [`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) branch: it pins MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5` (`4.0.0-sigma5-cu12` for NVIDIA drivers older than 580) and ships the `node-config-glm53flash-*.json` files. See [Quickstart](./quickstart.md#server-download-deployment-files). The `feat/glm-5-3-flash-release` branch and the `3.1.0` images named in the original bootstrap ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)) are no longer the current deployment path.
 
 ## Governance context (proposal 101)
 

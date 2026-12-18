@@ -271,14 +271,14 @@ pyramid sweet dumb critic lamp various remove token talent drink announce tiny l
 克隆包含基础部署脚本的仓库：
 
 ```bash
-git clone https://github.com/gonka-ai/gonka.git -b deploy/mlnode-4.0.0-sigma3 && \
+git clone https://github.com/gonka-ai/gonka.git -b main && \
 cd gonka/deploy/join
 ```
 
 !!! note "MLNode 镜像和节点配置"
-    [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) 分支固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3` 在 `docker-compose.mlnode.yml` 中，并为所有三个 PoC 模型提供 `node-config-*.json` 文件：MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash。如果主机上的 NVIDIA 驱动版本低于 580（CUDA 12.x），请使用同一 compose 文件中注明的 `4.0.0-sigma3-cu12` 标签。
+    [`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) 分支固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5` 在 `docker-compose.mlnode.yml` 中，并为所有三个 PoC 模型提供 `node-config-*.json` 文件：MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash。如果主机上的 NVIDIA 驱动版本低于 580（CUDA 12.x），请使用同一 compose 文件中注明的 `4.0.0-sigma5-cu12` 标签。
 
-    `POC_BATCH_SIZE_DEFAULT` 默认为 32。在 8×H100 和 H200 上为 GLM-5.3-Flash 设置为 16；在 4×H100 上为 DeepSeek V4 Flash 设置为 16。特定预设的镜像、批处理大小和环境变量列在该分支的 [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/docs/mlnode-configs.md) 中。
+    `POC_BATCH_SIZE_DEFAULT` 默认为 32。在 8×H100 和 H200 上为 GLM-5.3-Flash 设置为 16；在 4×H100 上为 DeepSeek V4 Flash 设置为 16。特定预设的镜像、批处理大小和环境变量列在该分支的 [`docs/mlnode-configs.md`](https://github.com/gonka-ai/gonka/blob/main/docs/mlnode-configs.md) 中。
 
     并复制 `config` 文件模板：
 ```
@@ -531,7 +531,7 @@ source config.env
 
     为 **MiniMax M2.7** 在 **4×A100** 上使用此 vLLM 参数集。A100 无法使用 FP8 FlashInfer MoE 路径，因此此配置使用 `marlin` MoE 后端。同时为 `mlnode-308` 服务设置环境变量 `VLLM_USE_FLASHINFER_MOE_FP8=0`。
 
-    仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-A100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-A100.json)。
+    仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-A100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-minimaxm27-A100.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -570,7 +570,7 @@ source config.env
 
 为 **MiniMax M2.7** 在 **4×H100** 上使用此 vLLM 参数集。使用 `FLASHINFER` 注意力后端和 FP8 kv-cache。
 
-仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H100.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-minimaxm27-H100.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -611,7 +611,7 @@ source config.env
 
 为 **MiniMax M2.7** 在 **2×H200**（MiniMax 的 Hopper 参考类别）上使用此 vLLM 参数集。使用 `FLASHINFER` 注意力后端、FP8 kv-cache 和 `tensor_parallel_size=2`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-H200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-minimaxm27-H200.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -652,7 +652,7 @@ source config.env
 
 为 **MiniMax M2.7** 在 **2×B200**（MiniMax 的 Blackwell 参考类别）上使用此 vLLM 参数集。使用 `flashinfer_trtllm` MoE 后端、FP8 kv-cache 和 `tensor_parallel_size=2`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-minimaxm27-B200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-minimaxm27-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-minimaxm27-B200.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -693,7 +693,7 @@ source config.env
 
 为 **DeepSeek V4 Flash** 在 **4×H100** 上使用此 vLLM 参数集。设置 `POC_BATCH_SIZE_DEFAULT=16`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H100.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-H100.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -732,7 +732,7 @@ source config.env
 
 为 **DeepSeek V4 Flash** 在 **2×H200** 上使用此 vLLM 参数集。为此硬件上的 `mlnode-308` 服务设置 `VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-H200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-H200.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -771,7 +771,7 @@ source config.env
 
 使用此 vLLM 参数集在 **2×B200** 上运行 **DeepSeek V4 Flash**。为在 Blackwell 上获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B200-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B200.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -810,7 +810,7 @@ source config.env
 
 使用此 vLLM 参数集在 **1×B300** 上运行 **DeepSeek V4 Flash**。为获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B300-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-deepseekv4flash0731-B300.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B300.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -849,7 +849,7 @@ source config.env
 
 使用此 vLLM 参数集在 **8×H100** 上运行 **GLM-5.3-Flash**。设置 `POC_BATCH_SIZE_DEFAULT=16`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H100.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-H100.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H100.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -888,7 +888,7 @@ source config.env
 
 使用此 vLLM 参数集在 **4×H200** 上运行 **GLM-5.3-Flash**。设置 `POC_BATCH_SIZE_DEFAULT=16`。对于 8×H200，请运行两个 4-GPU 实例（`node-config-glm53flash-8xH200.json`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-H200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H200.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -927,7 +927,7 @@ source config.env
 
 使用此 vLLM 参数集在 **4×B200** 上运行 **GLM-5.3-Flash**。保持 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B200.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B200.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -966,7 +966,7 @@ source config.env
 
 使用此 vLLM 参数集在 **2×B300** 上运行 **GLM-5.3-Flash**。保持 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/deploy/mlnode-4.0.0-sigma3/deploy/join/node-config-glm53flash-B300.json)。
+仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B300.json)。
 
     !!! note "编辑 node-config.json"
         ```
@@ -1004,7 +1004,7 @@ source config.env
 有关最佳部署配置的更多详细信息，请参阅 [此链接](https://gonka.ai/host/benchmark-to-choose-optimal-deployment-config-for-llms/)。
 
 !!! tip "验证部署"
-    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML 节点。使用与您部署的模型匹配的黄金参考；MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 的参考位于 `deploy/mlnode-4.0.0-sigma3` 上的 [`artifacts`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 目录中。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**不是**主网模型。请参阅 [验证 ML 节点部署](./mlnode-validation.md)。
+    [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据预计算的诚实 PoC 向量验证 ML 节点。使用与您部署的模型匹配的黄金参考；MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 的参考位于 `main` 上的 [`artifacts`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 目录中。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**不是**主网模型。请参阅 [验证 ML 节点部署](./mlnode-validation.md)。
 
 ### [服务器] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
 推理节点从 Hugging Face 下载模型权重。

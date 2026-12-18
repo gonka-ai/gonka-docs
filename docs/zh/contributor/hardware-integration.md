@@ -12,7 +12,7 @@ Gonka是一个由提供LLM推理服务的主机组成的网络。以下三个事
 ([`gonka-ai/vllm`](https://github.com/gonka-ai/vllm))，并集成了PoC插件 `gonka-poc`
   ([`gonka-ai/gonka-vllm-plugins`](https://github.com/gonka-ai/gonka-vllm-plugins))。主机可提供的模型、其固定权重和启动参数均由链上决定。
 - **主机通过模型本身证明其算力。** 每个周期，每个主机运行一次算力证明（PoC）
-在解码方案中，一个工作单元（*nonce*）由256个合成提示词令牌后跟256个通过所服务模型的解码步骤组成；每一步后，隐藏状态被量化为16个点之一，这些点的序列即为产物。其他主机重新计算200个nonce样本。当验证者与声称的点的差异超过模型容差τ时，该nonce即为*不匹配*，并通过样本的二项式检验判断主机是否诚实。主机在网络中的权重随其在PoC窗口内计算的有效nonce数量增长。该方案详见`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/upgrade-v0.2.17/docs/gonka_poc_decode.md)中的`upgrade-v0.2.17`分支。
+在解码方案中，一个工作单元（*nonce*）由256个合成提示词令牌后跟256个通过所服务模型的解码步骤组成；每一步后，隐藏状态被量化为16个点之一，这些点的序列即为产物。其他主机重新计算200个nonce样本。当验证者与声称的点的差异超过模型容差τ时，该nonce即为*不匹配*，并通过样本的二项式检验判断主机是否诚实。主机在网络中的权重随其在PoC窗口内计算的有效nonce数量增长。该方案详见 [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/main/docs/gonka_poc_decode.md)。
 - **所服务的推理会进行随机抽查。** 另一台主机会用自己的模型重放响应，通过
 已强制执行响应的 token。自 devshard v6.1 起，投票由种子采样检查决定，"the
   tape"：devshard 为每个请求固定采样种子，验证器重新计算该种子的采样噪声，并统计响应的 token 在对数概率加噪声中未胜出的位置。此类位置的比例必须低于模型的 `flip_rate`，而结束响应的 token 单独判断。之前的检查，即存储与重放的对数概率与模型的 `validation_threshold` 之间的距离，在 tape 无法判断时仍保留。参见
@@ -120,9 +120,9 @@ python -m vllm.entrypoints.openai.api_server ... \
 ### 阶段 5. 网络模型的原型验证
 
 在设备上验证模型的已提交解码参考：在 CUDA 上计算了 200 个 nonce
-（`mlnode/packages/benchmarks/scripts/poc_validation/artifacts/<model>-decode.json` 在 `upgrade-v0.2.17` 上）。
+（`mlnode/packages/benchmarks/scripts/poc_validation/artifacts/<model>-decode.json`）。
 计算模型在链的 τ 处的不匹配数（`decodePoCTemplates` 在
-`inference-chain/app/upgrades/v0_2_17/poc_decode.go` 的同一分支上），而不仅限于参考中存储的容差。
+`inference-chain/app/upgrades/v0_2_17/poc_decode.go` 中），而不仅限于参考中存储的容差。
 使用 200 个 nonce，测试报告了 31 个不匹配的欺诈行为；一个诚实的设备应远低于此数值。
 
 检查：参考通过。保留完整响应；阶段 6 在每次更改后重复此检查。
@@ -177,8 +177,7 @@ python3 mlnode/packages/benchmarks/scripts/inference_validation/validation.py \
 `mlnode/packages/api/Dockerfile`。
 - `deploy/join/node-config-<model>-<device>.json` 使用第6阶段的设置。
 - 驱动程序和厂商软件版本、冷启动时间。
-- 通过MLNode的端到端检查，`skills/mlnode-validate`（解码选项开启
-`upgrade-v0.2.17`）：
+- 通过MLNode的端到端检查，`skills/mlnode-validate`：
 
 ```text
 python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \

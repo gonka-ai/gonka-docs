@@ -11,7 +11,7 @@
     自纪元 **394** 起，未对 `zai-org/GLM-5.3-Flash` 做出明确选择的主机将面临每纪元 15% 的 `no_participation_penalty` 惩罚。如果您将提供该模型，请提交 `PoCIntent` 并部署。如果您不提供，请提交 **委托**（若您信任某个 GLM 主机则优先选择）或 **拒绝**。拒绝可避免 15% 的惩罚，但仍会应用 10% 的 `refusal_penalty`。已选择 DIRECT、DELEGATE 或 REFUSE 的主机无需重新提交。
 
 !!! warning "Current MLNode image and node configs"
-    从 [`deploy/mlnode-4.0.0-sigma3`](https://github.com/gonka-ai/gonka/tree/deploy/mlnode-4.0.0-sigma3/deploy/join) 分支部署 GLM-5.3-Flash：它固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma3`（对于 NVIDIA 驱动程序版本低于 580 的情况为 `4.0.0-sigma3-cu12`），并附带 `node-config-glm53flash-*.json` 文件。参见 [Quickstart](./quickstart.md#server-download-deployment-files)。原始引导中提到的 `feat/glm-5-3-flash-release` 分支和 `3.1.0` 镜像（[gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)）已不再是当前部署路径。
+    从 [`main`](https://github.com/gonka-ai/gonka/tree/main/deploy/join) 分支部署 GLM-5.3-Flash：它固定了 MLNode `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5`（对于 NVIDIA 驱动程序版本低于 580 的情况为 `4.0.0-sigma5-cu12`），并附带 `node-config-glm53flash-*.json` 文件。参见 [Quickstart](./quickstart.md#server-download-deployment-files)。原始引导中提到的 `feat/glm-5-3-flash-release` 分支和 `3.1.0` 镜像（[gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734)）已不再是当前部署路径。
 
 ## Governance context (proposal 101)
 

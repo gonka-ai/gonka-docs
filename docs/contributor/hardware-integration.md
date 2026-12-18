@@ -22,7 +22,7 @@ Gonka is a network of hosts that serve LLM inference. Three facts about it shape
   *mismatch* when the validator disagrees with a claimed point by more than the model's tolerance τ, and a
   binomial test over the sample decides whether the host is honest. A host's weight in the network grows
   with the number of valid nonces it computes in the PoC window. The scheme is described in
-  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/upgrade-v0.2.17/docs/gonka_poc_decode.md) on the `upgrade-v0.2.17` branch.
+  [`docs/gonka_poc_decode.md`](https://github.com/gonka-ai/gonka/blob/main/docs/gonka_poc_decode.md).
 - **Served inference is spot-checked.** Another host replays a response through its own model with the
   response's tokens enforced. Since devshard v6.1 the vote is cast by the seeded-sampling check, "the
   tape": devshard pins the sampling seed of every request, the validator recomputes the sampling noise of
@@ -153,9 +153,9 @@ the arguments of the release profile.
 ### Stage 5. PoC on the network model
 
 Validate the committed decode reference of the model on the device: 200 nonces computed on CUDA
-(`mlnode/packages/benchmarks/scripts/poc_validation/artifacts/<model>-decode.json` on `upgrade-v0.2.17`).
+(`mlnode/packages/benchmarks/scripts/poc_validation/artifacts/<model>-decode.json`).
 Count the mismatches at the chain's τ for the model (`decodePoCTemplates` in
-`inference-chain/app/upgrades/v0_2_17/poc_decode.go` on the same branch), not only at the tolerance stored
+`inference-chain/app/upgrades/v0_2_17/poc_decode.go`), not only at the tolerance stored
 in the reference.
 With 200 nonces the test reports fraud from 31 mismatches; an honest device should be far below that.
 
@@ -228,8 +228,7 @@ it can bound concurrency before compute does.
   `mlnode/packages/api/Dockerfile`.
 - `deploy/join/node-config-<model>-<device>.json` with the settings of stage 6.
 - Driver and vendor software versions, the cold start time.
-- The end-to-end check through MLNode, `skills/mlnode-validate` (the decode option is on
-  `upgrade-v0.2.17`):
+- The end-to-end check through MLNode, `skills/mlnode-validate`:
 
 ```text
 python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \

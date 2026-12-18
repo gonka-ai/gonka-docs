@@ -16,7 +16,7 @@
 1. **`[1/4] download`** —— 确保请求的 HuggingFace 仓库已缓存在 ML 节点上。使用 `POST /api/v1/models/status`，然后 `POST /api/v1/models/download` 并轮询 `/models/status` 直到 `DOWNLOADED`。
 2. **`[2/4] deploy`** —— 如果 vLLM 尚未运行，则启动它。`POST /api/v1/inference/up/async {model, dtype, additional_args}`，轮询 `GET /api/v1/inference/up/status` 直到 `is_running == true`。
 3. **`[3/4] throughput`** —— 测量全系统 PoC 吞吐量。`POST /api/v1/inference/pow/init/generate`（来自参考的参数）；代理将请求分发到每个健康的 vLLM 副本，使用不同的 `group_id`。每 `--sample-interval` 采样 `GET /api/v1/inference/pow/status` 持续 `--measure-seconds`。报告每个副本的 `nonces_per_second` 及副本总和，然后 `POST /api/v1/inference/pow/stop`。
-4. **`[4/4] validate`** —— 使用 `POST /api/v1/inference/pow/generate`、`wait=true`、`nonces=[...]`、`validation.artifacts=<artifact>` 和完整的 `stat_test` 块（`dist_threshold`、`p_mismatch`、`fraud_threshold`）。ML 节点重新计算相同的 nonce，运行每 nonce 的 L2 不匹配测试，然后执行二项式欺诈测试。返回 `{n_total, n_mismatch, mismatch_nonces, p_value, fraud_detected}`。
+4. **`[4/4] validate`** —— 使用 `POST /api/v1/inference/pow/generate`、`wait=true`、`nonces=[...]`、`validation.artifacts=<artifact>` 和完整的 `stat_test` 块（`dist_threshold`、`p_mismatch`、`fraud_threshold`）。ML 节点重新计算相同的 nonce，运行每 nonce 的 L2 不匹配测试，然后执行二项式欺诈测试。返回 `{n_total, n_mismatch, mismatch_nonces, p_value, fraud_detected}`。使用解码参考（`--scheme decode`）时，ML 节点改为按记录的轨迹逐个 nonce 强制解码，当声称的间距超过 `dist_threshold`（解码 tau）时将该 nonce 计为不匹配。
 
 每个阶段均可通过 `--skip-download`、`--skip-deploy`、`--skip-throughput`、`--skip-validate` 跳过。
 
@@ -78,7 +78,9 @@ CLI 标志 `--tp-size`、`--max-model-len`、`--extra-arg`、`--dtype` 用于在
 | `Qwen/Qwen3-235B-A22B-Instruct-2507-FP8` (扩展) | `qwen-qwen3-235b-a22b-instruct-2507-fp8-deepgemm.json` | 2000 | tp=2, DeepGEMM MoE 后端 (`VLLM_USE_DEEP_GEMM=1`, `VLLM_MOE_USE_DEEP_GEMM=1`)，在 4xB200 上记录。使用 `--reference` 通过。 |
 | `moonshotai/Kimi-K2.6` (默认查找) | `moonshotai-kimi-k2.6.json` | 200 | 历史记录。tp=4 + 专家并行，FLASHINFER_MLA 注意力，gpu-mem 0.95，max-model-len 240000，kimi_k2 工具/推理解析器，`--disable-custom-all-reduce`，`--trust-remote-code`。在 4xB200 上记录。Kimi 在 [proposal 101](../network-updates.md#proposal-101) 之后不再是 PoC 模型。 |
 | `deepseek-ai/DeepSeek-V4-Flash-0731` (默认查找) | `deepseek-ai-deepseek-v4-flash-0731.json` | 1000 | tp=1, fp8 kv-cache，max-model-len 400000，`--tokenizer-mode deepseek_v4`，deepseek_v4 工具/推理解析器，`--trust-remote-code`。在 1xB300 上记录 (vLLM 0.25.1)。在 [`vllm-0.25.1-upgrade`](https://github.com/gonka-ai/gonka/tree/vllm-0.25.1-upgrade/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 分支上。 |
-| `zai-org/GLM-5.3-Flash` (默认查找) | `zai-org-glm-5.3-flash.json` | — | tp=4, fp8 kv-cache，`--block-size 2304`，glm47 / glm45 解析器，`--trust-remote-code`。在 4×H200 上记录 (vLLM 0.28 / MLNode 3.1.0)。在 [`feat/glm-5-3-flash-release`](https://github.com/gonka-ai/gonka/tree/feat/glm-5-3-flash-release/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 分支上 ([gonka-ai/gonka#1734](https://github.com/gonka-ai/gonka/pull/1734))。 |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` (解码) | `deepseek-ai-deepseek-v4-flash-0731-decode.json` | 200 | 解码方案，使用 `--scheme decode` 运行。tp=2，FP8，在 2×B200 上使用 MLNode `4.0.0-sigma5` 记录；tau 0.05。 |
+| `MiniMaxAI/MiniMax-M2.7` (解码) | `minimaxai-minimax-m2.7-decode.json` | 200 | 解码方案。tp=2，triton MoE，在 2×B200 上使用 MLNode `4.0.0-sigma5` 记录；tau 0.05。 |
+| `zai-org/GLM-5.3-Flash` (解码) | `zai-org-glm-5.3-flash-decode.json` | 200 | 解码方案。tp=4，在 4×B200 上使用 MLNode `4.0.0-sigma5` 记录；tau 0.025。 |
 
 对于 Qwen3-235B，相同的模型 ID 有多个引用，测试不同的代码路径（tp-size、MoE 后端）——详见 SKILL.md 中推荐的多运行模式。该模型未在主网上线；仅在复现历史或本地验证时使用。
 

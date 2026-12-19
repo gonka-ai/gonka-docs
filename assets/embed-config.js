@@ -1,0 +1,1 @@
+window.GONKA_EMBED_KEY = 'gnk_embed_ssUymvQ6Egw6YTc77x8mXU8LiMmoo6YFkKBLp9fc5lQ';

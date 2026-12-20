@@ -8,10 +8,18 @@ carries the table.
 
 Data comes from the chain over HTTPS:
   GET /v1/epochs/latest      -> current epoch index + phase (trigger context)
-  GET /v1/governance/pricing -> per-model price_per_token (ngonka)
+  GET /v1/governance/pricing -> the list of governance models
+  GET /chain-api/productscience/inference/inference/params
+                             -> devshard_escrow_params.token_price (ngonka)
+
+Inference is served and billed through devshard escrows. Each escrow copies
+devshard_escrow_params.token_price when it is created, and a request costs
+(input_tokens + output_tokens) * token_price, the same for every model. The
+price_per_token in /v1/governance/pricing is the x/inference dynamic price,
+which devshard does not charge, so it is not used for the table.
 
 The displayed figure is GNK per 1M tokens:
-  gnk_per_1m = price_per_token * 1_000_000 / 1_000_000_000
+  gnk_per_1m = token_price * 1_000_000 / 1_000_000_000
 
 Failure handling depends on GITHUB_EVENT_NAME:
   * schedule            -> exit non-zero on fetch failure, so the deploy aborts
@@ -56,8 +64,9 @@ STRINGS = {
         "header": "| Model | Price per 1M tokens (GNK) |",
         "sep": "|-------|--------------------------:|",
         "stamp": "_Per-epoch on-chain snapshot — epoch {epoch}, updated {ts} UTC. "
-                 "Prices are recalculated every block; query the endpoint in the "
-                 "**Query current pricing** section below for live values._",
+                 "Every model is billed at the devshard escrow token price, "
+                 "charged on input plus output tokens; the **Query current pricing** "
+                 "section below shows how to read it from the chain._",
         "unavailable": "_Live prices are temporarily unavailable. See the "
                        "**Query current pricing** section below._",
     },
@@ -65,7 +74,8 @@ STRINGS = {
         "header": "| 模型 | 每 100 万 tokens 价格 (GNK) |",
         "sep": "|------|---------------------------:|",
         "stamp": "_按 epoch 的链上快照 —— epoch {epoch}，更新于 {ts} UTC。"
-                 "价格在每个区块重新计算；实时数值请查询下方 **查询当前定价** 部分的接口。_",
+                 "所有模型均按 devshard 托管的 token 价格计费，按输入加输出 tokens 收费；"
+                 "如何从链上读取该价格，请参见下方 **查询当前定价** 部分。_",
         "unavailable": "_实时价格暂时不可用。请参见下方 **查询当前定价** 部分。_",
     },
 }
@@ -105,11 +115,11 @@ def display_name(model_id: str) -> str:
     return model_id.split("/")[-1]
 
 
-def render_table(lang: str, models: list, epoch, ts: str) -> str:
+def render_table(lang: str, models: list, token_price: int, epoch, ts: str) -> str:
     s = STRINGS[lang]
     rows = [s["header"], s["sep"]]
+    gnk = (float(token_price) * TOKENS) / NGONKA_PER_GONKA
     for m in models:
-        gnk = (float(m.get("price_per_token", 0)) * TOKENS) / NGONKA_PER_GONKA
         rows.append(f"| {display_name(m.get('id'))} | {fmt_price(gnk)} GNK |")
     table = "\n".join(rows)
     stamp = s["stamp"].format(epoch=epoch, ts=ts)
@@ -136,6 +146,8 @@ def main() -> int:
     try:
         epochs = fetch_json("/v1/epochs/latest")
         pricing = fetch_json("/v1/governance/pricing")
+        params = fetch_json("/chain-api/productscience/inference/inference/params")
+        token_price = int(params["params"]["devshard_escrow_params"]["token_price"])
     except Exception as exc:  # noqa: BLE001
         print(f"pricing fetch failed: {exc}", file=sys.stderr)
         if scheduled:
@@ -151,10 +163,10 @@ def main() -> int:
     phase = epochs.get("phase")
     models = pricing.get("models") or []
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
-    print(f"epoch={epoch} phase={phase} models={len(models)}")
+    print(f"epoch={epoch} phase={phase} models={len(models)} token_price={token_price}")
 
     for page in PAGES:
-        replace_block(page["path"], render_table(page["lang"], models, epoch, ts))
+        replace_block(page["path"], render_table(page["lang"], models, token_price, epoch, ts))
 
     # Publish the epoch marker used by the deploy gate to detect a new epoch.
     if epoch is not None:

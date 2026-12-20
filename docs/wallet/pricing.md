@@ -8,7 +8,7 @@ Each model has a real-time AI token price that is recalculated every block based
 
 ## Current on-chain prices
 
-The table below is a per-epoch snapshot taken from the chain after each Proof-of-Compute Sprint completes. Because prices are recalculated every block, query the endpoint in the **Query current pricing** section below for live values.
+The table below is a per-epoch snapshot taken from the chain after each Proof-of-Compute Sprint completes. Inference is served and billed through devshard escrows: each escrow takes the `token_price` from the chain's devshard escrow parameters when it is created, and a request costs (input tokens + output tokens) × `token_price` ngonka, the same for every model. The **Query current pricing** section below shows how to read the current value.
 
 <!-- PRICES_START -->
 _The per-epoch price table is generated at build time._
@@ -77,27 +77,17 @@ The system defines a stability zone for network utilization between 40% and 60%,
     - Uses the smallest denomination unit, making it effectively negligible while preventing edge cases
 
 ## Query current pricing
-The current network pricing configuration can be queried from any active node.
+The per-token price that devshard escrows charge is the `token_price` field of the devshard escrow parameters, in `ngonka` per token. It can be read from any active node:
 ```
-curl http://node2.gonka.ai:8000/v1/governance/pricing | jq
+curl -s https://node3.gonka.ai/chain-api/productscience/inference/inference/params | jq '.params.devshard_escrow_params.token_price'
 ```
 Example response:
 ```
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   175  100   175    0     0    315      0 --:--:-- --:--:-- --:--:--   314
-{
-  "unit_of_compute_price": 100,
-  "models": [
-    {
-      "id": "MiniMaxAI/MiniMax-M2.7",
-      "units_of_compute_per_token": 10000,
-      "price_per_token": 1
-    }
-  ],
-  "dynamic_pricing_enabled": true
-}
+"10"
 ```
+Here 10 `ngonka` per token is 10 × 1,000,000 / 1,000,000,000 = 0.01 GNK per 1M tokens.
+
+The `/v1/governance/pricing` endpoint still returns `price_per_token` for each model, but that is the x/inference dynamic price described above, which devshard escrows do not charge.
 
 ## Supported denominations
 

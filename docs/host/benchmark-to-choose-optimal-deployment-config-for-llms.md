@@ -199,7 +199,7 @@ Use a Python script to deploy the model:
 === "Python"
 ```Python
 ...
-model_name = Qwen/Qwen3-32B-FP8"
+model_name = "Qwen/Qwen3-32B-FP8"
 model_config = {
    "args": [
        "--tensor-parallel-size", "8",
@@ -223,7 +223,7 @@ In MLNode logs, we see that vLLM has been deployed successfully:
 ...
 INFO 05-15 23:50:01 [api_server.py:1024] Starting vLLM API server on http://0.0.0.0:5000
 INFO 05-15 23:50:01 [launcher.py:26] Available routes are:
-INFO 05-15 23:50:01 [launcher.py:34] Route: /openapi.JSON, Methods: GET, HEAD
+INFO 05-15 23:50:01 [launcher.py:34] Route: /openapi.json, Methods: GET, HEAD
 INFO 05-15 23:50:01 [launcher.py:34] Route: /docs, Methods: GET, HEAD
 INFO 05-15 23:50:01 [launcher.py:34] Route: /docs/oauth2-redirect, Methods: GET, HEAD
 INFO 05-15 23:50:01 [launcher.py:34] Route: /redoc, Methods: GET, HEAD
@@ -255,7 +255,7 @@ To further verify, let's check the status via the API:
 ```python
 requests.get(
    "http://24.124.32.70:46195/api/v1/state"
-).JSON()
+).json()
 ```
 The expected status:
 ```
@@ -282,7 +282,7 @@ compressa-perf list --show-metrics --show-parameters
 ```
 Results:
 
-![Results for Configuration 1](results-for-configuration-1-(tp=8-pp=1).png)
+![Results for Configuration 1](benchmark-config-1-tp8-pp1.png)
 
 #### 3.2. Configuration 2 (TP=4, PP=2)
 ##### 3.2.1. Deploy
@@ -325,7 +325,7 @@ When the test finishes, we can check the results:
 ```
 compressa-perf list --show-metrics --show-parameters
 ```
-![Results for Configuration 2](results-for-configuration-2-(tp=4-pp=2).png)
+![Results for Configuration 2](benchmark-config-2-tp4-pp2.png)
 
 ### 4. Compare Performance Results Across Configurations
 Our experiment shows the following metrics:

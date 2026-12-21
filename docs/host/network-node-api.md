@@ -18,8 +18,8 @@ Specific Epoch Data
 curl -X GET http://<your_api_node_url:public_port>/v1/epochs/<epoch_id>/participants
 ```
 ---
-##Example response breakdown
-```bash linenums="1"
+## Example response breakdown
+```json
 {
   "active_participants": {
 	"participants": [

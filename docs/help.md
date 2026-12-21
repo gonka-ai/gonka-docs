@@ -1,4 +1,4 @@
-# Get Support on Discord
+# Get Help
 
 Join the Gonka community on [Discord](https://discord.gg/REcpeYc7P7) if you need assistance.
 

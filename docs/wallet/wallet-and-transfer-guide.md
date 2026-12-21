@@ -10,15 +10,15 @@ Before proceeding, you need access to your wallet, which is automatically create
 
 **Are you a Developer?**
 
-If you only need inference (sending prompts and receiving completions), you do not need a Gonka account — go to [Developer Quickstart](https://gonka.ai/developer/quickstart/) to get started with a community broker.
+If you only need inference (sending prompts and receiving completions), you do not need a Gonka account — go to [Developer Quickstart](../developer/quickstart.md) to get started with a community broker.
 
-If you are running your own gateway or need to hold and transfer GNK on-chain, [create a Gonka account](https://gonka.ai/wallet/create-account/) first, then return here.
+If you are running your own gateway or need to hold and transfer GNK on-chain, [create a Gonka account](./create-account.md) first, then return here.
 
 Once you have access to your account, return to this guide to learn how to:
 
-- [Query Balance](https://gonka.ai/wallet/wallet-and-transfer-guide/#query-balance)
-- [Send Coins](https://gonka.ai/wallet/wallet-and-transfer-guide/#send-coins)
-- [Check Transaction Status](https://gonka.ai/wallet/wallet-and-transfer-guide/#check-transaction-status)
+- [Query Balance](#query-balance)
+- [Send Coins](#send-coins)
+- [Check Transaction Status](#check-transaction-status)
 
 ## Denominations
     
@@ -83,7 +83,7 @@ You can also send and receive GNK in [Tangem](https://tangem.com/){target=_blank
     
     Once you know your balance and have the recipient’s address, you can send coins.
 
-    Bank sends are in the `cosmos` fee group. On mainnet that group costs **1 ngonka per gas**. `--gas auto` sets the gas limit. `--gas-prices 1ngonka` sets the fee. A transfer with an empty fee is rejected with `insufficient fee`. See [Fund your Account Key](https://gonka.ai/host/quickstart/#fund-account-fees).
+    Bank sends are in the `cosmos` fee group. On mainnet that group costs **1 ngonka per gas**. `--gas auto` sets the gas limit. `--gas-prices 1ngonka` sets the fee. A transfer with an empty fee is rejected with `insufficient fee`. See [Fund your Account Key](../host/quickstart.md#fund-account-fees).
     
     ```bash
     inferenced tx bank send <sender-key-name> <recipient-address> <coins> \
@@ -117,7 +117,7 @@ You can also send and receive GNK in [Tangem](https://tangem.com/){target=_blank
     
     Search for the Gonka chain on the home screen.
     
-    <a href="/images/keplr_sender_txs_2.png" target="_blank"><img src="/images/keplr_sender_txs_1.png" style="width:250px; height:auto;"></a>
+    <a href="/images/keplr_sender_txs_2.png" target="_blank"><img src="/images/keplr_sender_txs_2.png" style="width:250px; height:auto;"></a>
     
     Click “Send”.
     
@@ -153,7 +153,7 @@ You can also send and receive GNK in [Tangem](https://tangem.com/){target=_blank
     
     <a href="/images/keplr_sender_txs_5.png" target="_blank"><img src="/images/keplr_sender_txs_5.png" style="width:250px; height:auto;"></a>
     
-    Wait for the Transaction successful notification. You will not see the transaction in the Activity tab because Gonka is a non native chain.
+    Wait for the Transaction successful notification. You will not see the transaction in the Activity tab because Gonka is a non-native chain.
     
     <a href="/images/keplr_sender_txs_6.png" target="_blank"><img src="/images/keplr_sender_txs_6.png" style="width:250px; height:auto;"></a>
 
@@ -205,7 +205,7 @@ You can also send and receive GNK in [Tangem](https://tangem.com/){target=_blank
     
     <a href="/images/keplr_mobile_sender_5.PNG" target="_blank"><img src="/images/keplr_mobile_sender_5.PNG" style="width:250px; height:auto;"></a>
     
-    Wait for the screen confirming that the transaction was successful. You will not see the transaction in the Activity tab because Gonka is a non native chain.
+    Wait for the screen confirming that the transaction was successful. You will not see the transaction in the Activity tab because Gonka is a non-native chain.
     
     <a href="/images/keplr_mobile_sender_6.PNG" target="_blank"><img src="/images/keplr_mobile_sender_6.PNG" style="width:250px; height:auto;"></a>
 

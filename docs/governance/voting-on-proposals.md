@@ -29,7 +29,7 @@ Standard Cosmos SDK delegators, meaning anyone who staked via `MsgDelegate`, can
 
 ## Verify and Vote
 
-Most participants only need to verify a proposal and cast a vote. Do these four things:
+Most participants only need to verify a proposal and cast a vote. Do these steps:
 
 ### Identify the right proposal ID (and verify it is the one you were told)
 
@@ -165,7 +165,7 @@ inferenced tx gov vote <VOTE_PROPOSAL_ID> yes \
   --from <COLD_KEY_NAME> \
   --keyring-backend file \
   --unordered --timeout-duration=60s \
-  --gas=2000000 --gas-adjustment=5.0 \
+  --gas=2000000 \
   --node <NODE_URL>/chain-rpc/ \
   --yes
 ```

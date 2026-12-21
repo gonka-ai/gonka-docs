@@ -69,7 +69,7 @@ Per [SKILL.md → Available golden references](https://github.com/gonka-ai/gonka
 The "Recording context" column describes the server that generated the vectors (FYI only — these flags are NOT a deploy default for your validation; see [Deploy config: from the caller, not the golden](#deploy-config-from-the-caller-not-the-golden) above).
 
 !!! note "Qwen golden references are not mainnet models"
-    `Qwen/Qwen3-0.6B` is a local-dev fixture. `Qwen/Qwen3-235B-A22B-Instruct-2507-FP8` was removed from mainnet by [proposal 78](../network-updates.md#june-25-2026) (epoch 308). Those artifacts remain in the repo for historical / local checks. Hosts joining mainnet should validate the model they actually deploy.
+    `Qwen/Qwen3-0.6B` is a local-dev fixture. `Qwen/Qwen3-235B-A22B-Instruct-2507-FP8` was removed from mainnet by [proposal 78](../network-updates.md#proposal-78) (epoch 308). Those artifacts remain in the repo for historical / local checks. Hosts joining mainnet should validate the model they actually deploy.
 
 | Model | Filename | Vectors | Recording context |
 |-------|----------|---------|-------------------|

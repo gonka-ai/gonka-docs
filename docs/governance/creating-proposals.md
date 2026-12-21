@@ -1,7 +1,7 @@
 # How to Create and Submit a Governance Proposal on Gonka
 
 Step-by-step for submitting Proposal with `inferenced`.
-Aligned with Gonka Transactions & Governance.
+Aligned with [Transactions & Governance](transactions-and-governance.md).
 Replace every placeholder with your own values before running commands.
 
 ## Placeholders
@@ -204,7 +204,7 @@ Share the proposal number so the community announcement can go out.
 
 Voting steps and result formulas are documented on the dedicated page:
 
-- [Voting on Proposals](https://gonka.ai/governance/voting-on-proposals/)
+- [Voting on Proposals](voting-on-proposals.md)
 
 ---
 

@@ -419,7 +419,8 @@ This delegation only allows voting on governance proposals. The grantee can stil
     
     
     # Vote using the file 
-    ./inferenced tx authz exec /tmp/authz-vote.json \  --from=<GRANTEE_KEY_NAME> \ 
+    ./inferenced tx authz exec /tmp/authz-vote.json \
+    --from=<GRANTEE_KEY_NAME> \
     --chain-id=gonka-mainnet \
     --home .inference \
     --keyring-backend file \
@@ -706,7 +707,7 @@ You must obtain the P2P port from the seed node’s status endpoint via the same
     ```
     Find `listen_addr` in the response, for example:
     ```
-    ""listen_addr"": ""tcp://0.0.0.0:5000""
+    "listen_addr": "tcp://0.0.0.0:5000"
     ```
     
     Use this port:
@@ -755,9 +756,6 @@ There are two distinct ways to update seed nodes, depending on whether the node 
     Example: 
 
     ```
-         % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                     Dload  Upload   Total   Spent    Left  Speed
-    100 94098    0 94098    0     0  91935      0 --:--:--  0:00:01 --:--:-- 91982
     {
       "jsonrpc": "2.0",
       "id": -1,

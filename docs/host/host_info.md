@@ -16,7 +16,7 @@ Here are the **only** fields you can set or edit.
 |----------|------------|----------------------------------------------------------------------------------------------|
 | Moniker  | `--new-moniker`  | The public name of your Host/Validator, shown in explorers.                  |
 | Website  | `--website`  | Link to your Host/Validator’s website or project page. Displayed so delegators can learn more.    |
-| Identity | `--identity` | Typically used to provide a verification/proof identity (e.g., [Keybase](https://keybase.io/), which many explorers use to fetch your avatar/logo.  You need to download the application from the website to generate a PRP key to fetch your logo. |
+| Identity | `--identity` | Typically used to provide a verification/proof identity (e.g., [Keybase](https://keybase.io/), which many explorers use to fetch your avatar/logo). You need to download the application from the website to generate a PGP key to fetch your logo. |
 
 ## Step-by-step guide
 Run the following command if you don’t have a PGP key yet.
@@ -63,7 +63,7 @@ Run this command to edit your Host/Validator information. Make sure to replace `
   --chain-id="gonka-mainnet" \
   --from <cold-key-name>  \
   --new-moniker <YourNewValidatorName> \
-  --website <https://updated.website> \
+  --website <your-website> \
   --identity <PGP-64-ID> \
   --keyring-backend file \
   --node <NODE_URL>/chain-rpc/ \

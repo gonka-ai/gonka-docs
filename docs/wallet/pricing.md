@@ -83,9 +83,6 @@ curl http://node2.gonka.ai:8000/v1/governance/pricing | jq
 ```
 Example response:
 ```
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   175  100   175    0     0    315      0 --:--:-- --:--:-- --:--:--   314
 {
   "unit_of_compute_price": 100,
   "models": [

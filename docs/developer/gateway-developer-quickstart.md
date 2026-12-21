@@ -4,7 +4,7 @@ This guide explains how to run a Gonka devshard gateway on **gonka-mainnet** wit
 
 If you want to **become a broker** without running your own allow-listed gateway, use **[OpenBroker](https://openbroker.gonka.gg)** - that is the recommended path (see [Developer Quickstart §3](quickstart.md#3-interested-in-operating-a-gateway)). Continue with this guide only when you specifically need a self-hosted on-chain gateway.
 
-### Allowlisted creator address required
+## Allowlisted creator address required
 
 > **Prerequisite:** The `gonka1…` address for your devshard escrow creator (`$DEVSHARD_CREATOR`, from `DEVSHARD_PRIVATE_KEY`) **must** appear on the chain allowlist `devshard_escrow_params.allowed_creator_addresses` **before** you can create an escrow.
 >
@@ -15,13 +15,13 @@ If you want to **become a broker** without running your own allow-listed gateway
 !!! warning "Production network"
     Mainnet escrows and fees use **real** ngonka. Confirm `devshard_escrow_params.min_amount` on chain (§2.4) before funding or creating an escrow. The example deposit below must be **≥ `min_amount`**.
 
-### How this setup works
+## How this setup works
 
 Gonka inference is organised around **devshards** — short-lived sessions backed by a small on-chain deposit (an escrow). A **gateway** opens the escrow, routes `/v1/chat/completions` to the network, coordinates off-chain settlement state, and submits finalize/settle transactions to the chain.
 
 On a **gateway-only** server you run only the gateway container (`devshardctl`). Chain access uses public REST/RPC URLs. You do not run CometBFT, `api`, or `mlnode` on the same machine.
 
-### What you need
+## What you need
 
 1. **Allowlisted escrow creator** — `$DEVSHARD_CREATOR` on `allowed_creator_addresses` ([prerequisite](#allowlisted-creator-address-required) above; confirm in [§2.4](#24-confirm-allowlist-membership))
 2. A Linux host with Docker
@@ -29,7 +29,7 @@ On a **gateway-only** server you run only the gateway container (`devshardctl`).
 4. The [inferenced CLI v0.2.13](https://github.com/gonka-ai/gonka/releases/tag/release/v0.2.13) on the same host (for queries and on-chain settle)
 5. A funded `gonka1…` address used **only** as that escrow creator (after allowlist is confirmed)
 
-### Mainnet reference
+## Mainnet reference
 
 
 | Item                     | Value                                                           |
@@ -398,9 +398,9 @@ curl -fsS http://127.0.0.1:18080/v1/admin/devshards \
 
 ### Running multiple escrows (parallel pool)
 
-One gateway process can serve **many escrows at once**. Register them at first start with `**DEVSHARDS_JSON`** in the container environment, or add more later with `**POST /v1/admin/devshards`** or `**POST /v1/admin/escrows**` (`"register": true`). Pooled `**POST /v1/chat/completions**` picks an active escrow per request—the **picker** scores runtimes by load (in-flight requests vs capacity weight) and routes to the best match for the requested model. 
+One gateway process can serve **many escrows at once**. Register them at first start with `DEVSHARDS_JSON` in the container environment, or add more later with `POST /v1/admin/devshards` or `POST /v1/admin/escrows` (`"register": true`). Pooled `POST /v1/chat/completions` picks an active escrow per request—the **picker** scores runtimes by load (in-flight requests vs capacity weight) and routes to the best match for the requested model. 
 
-`**GET /v1/status`** in pool mode lists all devshards plus limiter and capacity; with exactly one escrow it behaves like the simple proxy. Per-escrow admin calls use the `**/devshard/{id}/…`** prefix (for example `**POST /devshard/{id}/v1/finalize**`); bare `**POST /v1/finalize**` only works when a single escrow is configured. [§5](#5-send-a-test-request)–[§6](#6-finalize-and-settle-the-escrow) below use one escrow; use the pool when you need more throughput or rotation across epochs.
+`GET /v1/status` in pool mode lists all devshards plus limiter and capacity; with exactly one escrow it behaves like the simple proxy. Per-escrow admin calls use the `/devshard/{id}/…` prefix (for example `POST /devshard/{id}/v1/finalize`); bare `POST /v1/finalize` only works when a single escrow is configured. [§5](#5-send-a-test-request)–[§6](#6-finalize-and-settle-the-escrow) below use one escrow; use the pool when you need more throughput or rotation across epochs.
 
 ### Escrow lifetime and rotation
 
@@ -416,7 +416,7 @@ This guide’s steps in [§4.1](#41-create-and-register-the-escrow)–[§4.2](#4
 | **Your workflow**  | The escrow keeps serving chat until you **finalize and settle** ([§6](#6-finalize-and-settle-the-escrow)).                                                                                                                                                                                                                                             |
 | **On-chain epoch** | Each escrow is tied to the chain **epoch** it was created in (`epoch_index`). That matters for protocol storage and chain rules, not a simple “expires after N hours” timer in this guide.                                                                                                                                                             |
 | **Balance**        | Inference spends the escrow deposit. The gateway periodically checks active escrows (about every **30 seconds**). If usable balance drops below **1,000,000 ngonka**, it treats the escrow as depleted.                                                                                                                                                |
-| **Nonce budget**   | Off-chain devshard state advances by **nonce**. The multi-escrow gateway stops routing new chat around **19,800** nonce (this limit will be set to signigicantly higher number in future). Separately, `devshard_escrow_params.max_nonce` is the on-chain settlement ceiling—query it in [§2.4](#24-confirm-allowlist-membership) (mainnet after v0.2.13: **1,000,000**). |
+| **Nonce budget**   | Off-chain devshard state advances by **nonce**. The multi-escrow gateway stops routing new chat around **19,800** nonce (this limit will be raised significantly in a future release). Separately, `devshard_escrow_params.max_nonce` is the on-chain settlement ceiling—query it in [§2.4](#24-confirm-allowlist-membership) (mainnet after v0.2.13: **1,000,000**). |
 | **Chain caps**     | Governance sets `max_escrows_per_epoch`: the maximum number of **devshard escrows allowed chain-wide in the current epoch** (not per creator). Query the live value in [§2.4](#24-confirm-allowlist-membership). On mainnet after v0.2.13 this is **500,000**.                                                                                         |
 
 
@@ -426,22 +426,22 @@ This guide’s steps in [§4.1](#41-create-and-register-the-escrow)–[§4.2](#4
 
 **Not by default.** Auto-rotation is optional and configured with `POST /v1/admin/settings` → `escrow_rotation`.
 
-When `**escrow_rotation.enabled` is `true`**, a background task runs about every **15 seconds** and coordinates escrows with the chain’s **epoch / PoC schedule**:
+When `escrow_rotation.enabled` is `true`, a background task runs about every **15 seconds** and coordinates escrows with the chain’s **epoch / PoC schedule**:
 
-1. `**pre_poc_blocks` before the next epoch switch** (measured to the upcoming `set_new_validators` boundary, not “PoC start” alone): for each configured model, create `**temp_count`** temporary “bridge” escrows, then **finalize and settle** active **regular** escrows for that model (settlement is skipped while a devshard still has in-flight requests).
-2. **After the chain leaves the PoC-active window** for that transition: create `**target_count`** new **regular** escrows per model, then **finalize and settle** the **temp** escrows from the bridge window.
+1. `pre_poc_blocks` before the next epoch switch (measured to the upcoming `set_new_validators` boundary, not “PoC start” alone): for each configured model, create `temp_count` temporary “bridge” escrows, then **finalize and settle** active **regular** escrows for that model (settlement is skipped while a devshard still has in-flight requests).
+2. **After the chain leaves the PoC-active window** for that transition: create `target_count` new **regular** escrows per model, then **finalize and settle** the **temp** escrows from the bridge window.
 
 If temp escrow creation fails, the gateway may **promote** existing regular escrows to the temp role instead of leaving you with no bridge escrows.
 
 When rotation is enabled, the gateway can also **replace** a depleted escrow (low balance, high nonce, or balance exhausted mid-request) by creating a new on-chain escrow and settling the old one—**only for models listed under `escrow_rotation.models`**.
 
-**Funding and rotation:** Each epoch transition creates **new** on-chain escrows (`temp_count` bridge escrows, then `target_count` regular escrows per model) before the previous ones are finalized and settled. Every create locks another `amount` from `$DEVSHARD_CREATOR` until settlement returns the unused portion. Plan creator-wallet balance for at least `**(temp_count + target_count) × amount`** ngonka **per model, per epoch**, plus gas for create and settle transactions—and keep extra headroom, because bridge and regular escrows can overlap for a short time while rotation is in progress.
+**Funding and rotation:** Each epoch transition creates **new** on-chain escrows (`temp_count` bridge escrows, then `target_count` regular escrows per model) before the previous ones are finalized and settled. Every create locks another `amount` from `$DEVSHARD_CREATOR` until settlement returns the unused portion. Plan creator-wallet balance for at least `(temp_count + target_count) × amount` ngonka **per model, per epoch**, plus gas for create and settle transactions—and keep extra headroom, because bridge and regular escrows can overlap for a short time while rotation is in progress.
 
 #### Enable rotation (production / always-on gateways)
 
 Use this after you have already created, funded, and tested at least one escrow manually ([§4](#4-create-an-escrow-and-open-api-access)). Rotation needs the same `private_key_env` in the container (for example `DEVSHARD_PRIVATE_KEY`) with enough ngonka on the creator account for the deposits above, not just one escrow’s `amount`.
 
-Example for one model (adjust counts for your capacity; production operators often run several regular escrows per model, with `**temp_count`: 1** for the epoch bridge):
+Example for one model (adjust counts for your capacity; production operators often run several regular escrows per model, with `temp_count`: 1 for the epoch bridge):
 
 ```bash
 source config.devshard.env
@@ -627,7 +627,7 @@ curl -sS -X POST http://127.0.0.1:18080/v1/admin/settings \
   }'
 ```
 
-To resume normal service, POST again with `"enabled": false`. On **first** gateway start only, the same flags can be bootstrapped from `DEVSHARD_GATEWAY_DISABLED`, `DEVSHARD_GATEWAY_DISABLED_MESSAGE`, and `DEVSHARD_GATEWAY_DISABLED_NEW_URL` in `config.devshard.env` (see the gateway env template in the [gonka](https://github.com/gonka-ai/gonka) repo). After `gateway.db` exists, use `**POST /v1/admin/settings`**.
+To resume normal service, POST again with `"enabled": false`. On **first** gateway start only, the same flags can be bootstrapped from `DEVSHARD_GATEWAY_DISABLED`, `DEVSHARD_GATEWAY_DISABLED_MESSAGE`, and `DEVSHARD_GATEWAY_DISABLED_NEW_URL` in `config.devshard.env` (see the gateway env template in the [gonka](https://github.com/gonka-ai/gonka) repo). After `gateway.db` exists, use `POST /v1/admin/settings`.
 
 ### 7.3 Stop the container and optional cleanup
 
@@ -660,11 +660,12 @@ Replacing the gateway **image** or recreating the main container would drop in-f
 
 - Second `devshardctl` process (often port **18081**) with `DEVSHARDS_JSON=[]` so it does not load main escrows at boot.
 - `POST /v1/admin/escrows` on the temp instance to fund temp bridge escrows.
-- `GET /v1/status` (or admin state) to confirm `**active_requests`** is zero before stopping an instance.
+- `GET /v1/status` (or admin state) to confirm `active_requests` is zero before stopping an instance.
 - `POST /v1/admin/devshards/import` on main with `active: false`, then register/activate on main so temp escrows survive the cutover.
 - Public routing via reverse proxy upstream name change (not a full proxy container restart for chat).
 
-**The Step-by-step playbook** is being prepared at the moment.
+!!! note "Playbook coming soon"
+    A step-by-step hot-swap playbook is being prepared. Until then, drain `active_requests` on the old instance before stopping it.
 
 ---
 

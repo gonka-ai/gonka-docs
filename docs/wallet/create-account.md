@@ -155,7 +155,7 @@ Step-by-step instructions are provided below for **Keplr** and **Cosmostation**.
                     If your Keplr wallet was created from a **mnemonic (seed) phrase**, the account is still compatible with the Ethereum bridge, but the bridge may deliver tokens to a different `gonka1…` address than the one your wallet shows. This can happen because the Ethereum and Gonka wallets derive different private keys from the same phrase. You still control those funds and can access them with an extra derivation step. For the simplest bridge experience, create your Gonka account with the `inferenced` CLI tool or the Keplr “Connect with Google” flow. See [Addresses and keys](../cross-chain-transfers/ethereum-bridge/addresses-and-keys.md) for details.
 
             
-                <a href="/images/dashboard_ping_pub_3_5_4.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:450px; height:auto;"></a>
+                <a href="/images/dashboard_keplr_step_3_5_5_private_key.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:450px; height:auto;"></a>
                     
                 Give your wallet a name for easy reference.
                     
@@ -202,7 +202,7 @@ Step-by-step instructions are provided below for **Keplr** and **Cosmostation**.
             
             <a href="/images/10_cosmostation_select_gonka_network.png" target="_blank"><img src="/images/10_cosmostation_select_gonka_network.png" style="width:auto; height:337.5px;"></a>
             
-            Done! Your Gonka account has been successfully created. To copy your address, which you can share with others to receive payments, click the address above your balance. It usually starts with `gonka...`.
+            Done! Your Gonka account has been successfully created. To copy your address, which you can share with others to receive payments, click the address above your balance. It usually starts with `gonka1...`.
                 
             <a href="/images/11_cosmostation_gonka_created.png" target="_blank"><img src="/images/11_cosmostation_gonka_created.png" style="width:auto; height:337.5px;"></a>
             
@@ -292,7 +292,7 @@ Step-by-step instructions are provided below for **Keplr** and **Cosmostation**.
             #### Add Gonka network to your Keplr wallet
 
             Here is the guide on how to add the Gonka network to your wallet and how your Gonka account will be created.
-            Open Keplr browser extension. Navigate to the menu on the top left corner”.
+            Open Keplr browser extension. Navigate to the menu on the top left corner.
 
             <a href="/images/keplr_web_start.png" target="_blank"><img src="/images/keplr_web_start.png" style="width:auto; height:337.5px;"></a>
 
@@ -336,7 +336,7 @@ Step-by-step instructions are provided below for **Keplr** and **Cosmostation**.
             
             <a href="/images/10_cosmostation_select_gonka_network.png" target="_blank"><img src="/images/10_cosmostation_select_gonka_network.png" style="width:auto; height:337.5px;"></a>
             
-            Your Gonka account is now active. To copy your address, click the address above your balance. It usually starts with `gonka...`.
+            Your Gonka account is now active. To copy your address, click the address above your balance. It usually starts with `gonka1...`.
                 
             <a href="/images/11_cosmostation_gonka_created.png" target="_blank"><img src="/images/11_cosmostation_gonka_created.png" style="width:auto; height:337.5px;"></a>
 
@@ -375,7 +375,7 @@ Step-by-step instructions are provided below for **Keplr** and **Cosmostation**.
     
     ```bash
     export ACCOUNT_NAME=<your-desired-account-name>
-    export NODE_URL=<http://random-node-url>
+    export NODE_URL=http://<random-node-url>
     ```
     
     - Replace `<your-desired-account-name>` with your chosen account name.

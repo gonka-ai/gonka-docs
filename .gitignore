@@ -3,3 +3,6 @@
 /_stage
 /.venv
 landing/assets/embed-config.js
+
+# Working artifacts of the docs review pipeline
+_pilot/

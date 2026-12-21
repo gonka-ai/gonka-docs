@@ -59,10 +59,10 @@ This will start **one network node** and **one inference node** on the same mach
 
 ### Separate Deployment: Network Node Only
 
-If your network node server has **no GPU** and you want your server to run** only the network node** (without inference node), execute the following in the `gonka/deploy/join` directory:
+If your network node server has **no GPU** and you want your server to run **only the network node** (without inference node), execute the following in the `gonka/deploy/join` directory:
 
 ```
-source config.env && \ 
+source config.env && \
 docker compose -f docker-compose.yml up -d && \
 docker compose -f docker-compose.yml logs -f                                 
 ```

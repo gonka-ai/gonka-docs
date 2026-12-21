@@ -100,7 +100,7 @@ You can interact with the dashboard in two ways:
         
         These are the recommended and supported options for users who need Ethereum bridge compatibility. See [Create a Gonka account](https://gonka.ai/wallet/create-account/) for details.
                 
-        <a href="/images/dashboard_ping_pub_3_5_4.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:500px; height:auto;"></a>
+        <a href="/images/dashboard_keplr_step_3_5_5_private_key.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:500px; height:auto;"></a>
                         
     Set Up Your Wallet. Store your password in a safe and secure place.
                         
@@ -162,7 +162,7 @@ You can interact with the dashboard in two ways:
             
             These are the recommended and supported options for users who need Ethereum bridge compatibility. See [Create a Gonka account](https://gonka.ai/wallet/create-account/) for details.
                 
-        <a href="/images/dashboard_ping_pub_3_5_4.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:450px; height:auto;"></a>
+        <a href="/images/dashboard_keplr_step_3_5_5_private_key.png" target="_blank"><img src="/images/dashboard_keplr_step_3_5_5_private_key.png" style="width:450px; height:auto;"></a>
                         
         Give your wallet a name for easy reference.
                         

@@ -1838,7 +1838,7 @@ export NODE_URL=https://node3.gonka.ai/
 
 In case the proposal is approved, the following preparation is recommended.
 
-- Now / before the mainnet upgrade — update your API and bridge. To keep the Ethereum bridge stable during the mainnet upgrade, update the `api` binary and the bridge image to 0.2.14-post3 ahead of time, following [the guide](https://gonka.ai/docs/FAQ/#upgrade-v0214-pre-upgrade-api-and-bridge-update). If your `api` binary is already updated, you only need to update the bridge image and restart the bridge container. If you have already completed both steps, you do not need to repeat them. If you have multiple nodes, update them one by one, and perform this step outside of PoC or cPoC.
+- Now / before the mainnet upgrade — update your API and bridge. To keep the Ethereum bridge stable during the mainnet upgrade, update the `api` binary and the bridge image to 0.2.14-post3 ahead of time, following [the guide](FAQ.md#upgrade-v0214-pre-upgrade-bridge-update). If your `api` binary is already updated, you only need to update the bridge image and restart the bridge container. If you have already completed both steps, you do not need to repeat them. If you have multiple nodes, update them one by one, and perform this step outside of PoC or cPoC.
 
 - Dashboard maintainers — no existing query endpoint was removed or reshaped in this upgrade. If your dashboard reads values from the chain and displays them, it keeps working. There is one semantic change you need to understand (delegation), and three small notes (read the full guide: [https://gonka.ai/docs/dashboard-maintainer-memo-v0.2.14/](https://gonka.ai/docs/dashboard-maintainer-memo-v0.2.14/))
   
@@ -2317,7 +2317,7 @@ To check voting status:
 * Proposal 79 voting ends: *June 26th, 2026, at 14:18:58 UTC* (expedited).
 * Expedited proposals require a 0.667 yes-threshold; turnout matters, so please vote promptly.
 
-## June 25, 2026
+## June 25, 2026 {#proposal-78}
 
 **Proposal 78 passed: `MiniMaxAI/MiniMax-M2.7` is now the sole PoC model; Kimi K2.6 and Qwen3-235B removed**
 
@@ -3410,7 +3410,7 @@ export NODE_URL=https://node3.gonka.ai/
 - If `application.db` occupies a significant amount of disk space, the cleanup techniques described in the cosmovisor backup [guide](https://gonka.ai/FAQ/#why-is-my-applicationdb-growing-so-large-and-how-do-i-fix-it) may be applied.
 - After the upgrade, Postgres is available as an option for local payload storage.
 
-## April 15, 2025
+## April 15, 2026
 
 **PR Review for Upgrade v0.2.12**
 

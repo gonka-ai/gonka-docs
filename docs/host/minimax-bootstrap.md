@@ -77,7 +77,7 @@ If MiniMax passes both checks, punishment follows the usual scenarios described 
 
 ## Hardware eligibility
 
-MiniMax-M2.7 (FP8) requires **roughly 320 GB of total VRAM** per instance — a meaningfully smaller footprint than Kimi K2.6 or Qwen3-235B, which both require ≥640 GB per instance per the [host quickstart reference layout](./quickstart.md#hardware-and-machines). Practical implications:
+MiniMax-M2.7 (FP8) requires **roughly 320 GB of total VRAM** per instance — a meaningfully smaller footprint than Kimi K2.6 or Qwen3-235B, which both require ≥640 GB per instance per the [host quickstart reference layout](./quickstart.md#proposed-hardware-configuration). Practical implications:
 
 - **A100 80GB owners**: MiniMax-M2.7 is the **first governance-approved model that fits the A100 80GB envelope**. If you previously could not host Kimi or Qwen-235B, you are now eligible to earn consensus weight via MiniMax. Recommended config: 8×A100 80GB with `tp=4` (two instances per host) or `tp=8` (one instance).
 - **H100 / H200 owners**: MiniMax-M2.7 is comparable to Qwen3-235B on consensus output (a few percent in either direction depending on workload mix) and clearly preferable to Kimi K2.6 after Kimi's coefficient adjustment in `v0.2.13`. Switching from Kimi to MiniMax is recommended; hosts previously on Qwen3-235B must switch to MiniMax, as Qwen3-235B has been retired by governance (proposal 78).
@@ -93,7 +93,7 @@ Examples below use the Host key named in `--from`. To submit intent, delegation,
 ```bash
 export NODE=https://node3.gonka.ai/chain-rpc/
 ./inferenced tx inference declare-poc-intent MiniMaxAI/MiniMax-M2.7 \
-  --from gonka-api-key \
+  --from gonka-account-key \
   --node "$NODE" \
   --chain-id gonka-mainnet \
   --keyring-backend file \

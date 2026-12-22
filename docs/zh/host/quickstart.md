@@ -74,7 +74,7 @@
 托管网络节点的服务器应具备：
 
 - 16 核 CPU (amd64)
-- 至少 64+ GB 内存（推荐 128 GB 内存）
+- 至少 64 GB 内存（推荐 128 GB 内存）
 - 1TB NVMe SSD
 - 最低 100Mbps 网络连接（推荐 1Gbps）
 
@@ -104,7 +104,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
 
 !!! warning "警告：内部端口"
 
-    以下端口为仅限内部使用，严禁公开访问：
+    以下端口为仅内部使用，严禁公开访问：
 
     - 26657 - Tendermint RPC
     - 9100, 9200 — 网络节点内部 API
@@ -180,7 +180,7 @@ Gonka 网络采用基于代理的架构，以保护节点免受滥用和 DDoS �
     如果您要部署多个GPU节点，请参阅详细的[多节点部署指南](https://gonka.ai/host/multiple-nodes/)以进行正确设置和配置。无论您是将推理节点部署在单台机器上还是跨多台服务器（包括跨地理区域），所有推理节点都必须连接到同一个网络节点。
 
 ### 密钥管理概览
-在配置您的网络节点之前，您需要为安全操作设置加密密钥。  
+在配置您的网络节点之前，您需要设置加密密钥以实现安全操作。  
 **建议在启动生产节点前阅读[密钥管理指南](/host/key-management/)。**
 
 我们使用三密钥系统：
@@ -219,7 +219,7 @@ chmod +x inferenced
 ```
 
 !!! note "macOS 用户"
-    在macOS上，如果提示，您可能需要在 `System Settings` → `Privacy & Security` 中允许执行。向下滚动到关于 `inferenced` 的警告并点击 `Allow Anyway`。
+    在macOS上，如果提示，请在 `System Settings` → `Privacy & Security` 中允许执行。向下滚动至关于 `inferenced` 的警告并点击 `Allow Anyway`。
 
     如果二进制文件在Linux上以类似 `Error relocating ./inferenced: qsort_r: symbol not found` 的错误无法启动，您很可能下载了非CLI或升级专用工件，而非特定操作系统的打包CLI构建。请重新下载适用于您的操作系统和架构的正确归档文件。
 
@@ -227,7 +227,7 @@ chmod +x inferenced
 **重要：请在安全的本地机器上执行此步骤（不要在您的服务器上执行）**
 
 ??? note "关于账户密钥（冷密钥）"
-    账户密钥是您的主要高权限密钥。它在本地创建，绝不会存储在您的服务器上。
+    账户密钥是您的主要高权限密钥。它在本地创建，永远不会存储在您的服务器上。
 
     - 授予所有其他密钥权限的主密钥
     - 必须离线存储在安全的隔离机器上
@@ -265,7 +265,7 @@ pyramid sweet dumb critic lamp various remove token talent drink announce tiny l
 
     **目前**：请将您的账户密钥存储在安全的专用机器上，该机器应尽量减少互联网暴露并启用强加密。
 
-    **重要**：无论未来是否采用硬件钱包，请始终将助记词作为备份。
+    **重要**：无论未来是否采用硬件钱包，都请始终将助记词作为备份。
 
 ### [服务器] 下载部署文件
 克隆包含基础部署脚本的仓库：
@@ -302,7 +302,7 @@ cp config.env.template config.env
     <!-- CONDITION END -->
 
     <!-- CONDITION START: data-show-when='["domainNo"]' -->
-!!! warning "无域名时无法使用 HTTPS"
+!!! warning "没有域名则无法使用 HTTPS"
     SSL/TLS 证书只能为域名（例如 `example.com`）签发，不能为直接 IP 地址签发。由于您表示未配置域名，您的节点将仅配置为 **HTTP**（端口 8000）。
 
     如果您需要 HTTPS 安全性，请执行以下操作：
@@ -349,9 +349,9 @@ cp config.env.template config.env
 
 2) 进入 Profile → API Tokens。
 
-3) 点击 Create Token。
+3) 点击创建令牌。
 
-4) 使用 Edit zone DNS 模板，或设置权限：Zone:Read 和 DNS:Edit。
+4) 使用编辑区域 DNS 模板，或设置权限：区域：读取 和 DNS：编辑。
 
 5) 将令牌限制为您自己的 DNS 区域并创建它。
 
@@ -445,7 +445,7 @@ cp config.env.template config.env
 
 3) 服务账号 → 密钥 → 添加密钥 → 创建新密钥（JSON）→ 下载。
 
-4) 将 JSON 密钥 Base64 编码为单行，并设置 `GCE_SERVICE_ACCOUNT_JSON_B64`。将 `GCE_PROJECT` 设置为您的项目 ID。
+4) 将 JSON 密钥进行 Base64 编码为单行，并设置 `GCE_SERVICE_ACCOUNT_JSON_B64`。将 `GCE_PROJECT` 设置为您的项目 ID。
 <!-- CONDITION END -->
 
 <!-- CONDITION START: data-show-when='["protocolHttps", "certMethodAuto", "azure"]' -->
@@ -691,9 +691,9 @@ source config.env
 
 === "DeepSeek — 4×H100"
 
-为 **DeepSeek V4 Flash** 在 **4×H100** 上使用此 vLLM 参数集。设置 `POC_BATCH_SIZE_DEFAULT=16`。
+使用此 vLLM 参数集在 **4×H100** 上运行 **DeepSeek V4 Flash**。设置 `POC_BATCH_SIZE_DEFAULT=16`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-H100.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-deepseekv4flash0731-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-H100.json)。
 
     !!! note "edit node-config.json"
         ```
@@ -734,7 +734,7 @@ source config.env
 
 仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-H200.json).
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -769,11 +769,11 @@ source config.env
 
 === "DeepSeek — 2×B200"
 
-使用此 vLLM 参数集在 **2×B200** 上运行 **DeepSeek V4 Flash**。为在 Blackwell 上获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B200-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
+使用此 vLLM 参数集在 **2×B200** 上运行 **DeepSeek V4 Flash**。为在 Blackwell 上获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B200-nvfp4.json`（`model_override` 至 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B200.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-deepseekv4flash0731-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B200.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -808,11 +808,11 @@ source config.env
 
 === "DeepSeek — 1×B300"
 
-使用此 vLLM 参数集在 **1×B300** 上运行 **DeepSeek V4 Flash**。为获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B300-nvfp4.json`（`model_override` 到 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
+使用此 vLLM 参数集在 **1×B300** 上运行 **DeepSeek V4 Flash**。为获得更好性能，请使用 nvfp4 变体 `node-config-deepseekv4flash0731-B300-nvfp4.json`（`model_override` 至 `MJPansa/DeepSeek-V4-Flash-0731-NVFP4`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B300.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-deepseekv4flash0731-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-deepseekv4flash0731-B300.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -849,9 +849,9 @@ source config.env
 
 使用此 vLLM 参数集在 **8×H100** 上运行 **GLM-5.3-Flash**。设置 `POC_BATCH_SIZE_DEFAULT=16`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H100.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-glm53flash-H100.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H100.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -888,9 +888,9 @@ source config.env
 
 使用此 vLLM 参数集在 **4×H200** 上运行 **GLM-5.3-Flash**。设置 `POC_BATCH_SIZE_DEFAULT=16`。对于 8×H200，请运行两个 4-GPU 实例（`node-config-glm53flash-8xH200.json`）。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H200.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-glm53flash-H200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-H200.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -925,11 +925,11 @@ source config.env
 
 === "GLM — 4×B200"
 
-使用此 vLLM 参数集在 **4×B200** 上运行 **GLM-5.3-Flash**。保持 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
+使用此 vLLM 参数集在 **4×B200** 上运行 **GLM-5.3-Flash**。保留 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B200.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-glm53flash-B200.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B200.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -964,11 +964,11 @@ source config.env
 
 === "GLM — 2×B300"
 
-使用此 vLLM 参数集在 **2×B300** 上运行 **GLM-5.3-Flash**。保持 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
+使用此 vLLM 参数集在 **2×B300** 上运行 **GLM-5.3-Flash**。保留 `POC_BATCH_SIZE_DEFAULT=32`。在 NVSwitch VM 上设置 `NCCL_NVLS_ENABLE=0`。
 
-仓库中的参考部署配置：[`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B300.json)。
+参考仓库中的部署配置：[`deploy/join/node-config-glm53flash-B300.json`](https://github.com/gonka-ai/gonka/blob/main/deploy/join/node-config-glm53flash-B300.json)。
 
-    !!! note "编辑 node-config.json"
+    !!! note "edit node-config.json"
         ```
         [
           {
@@ -1006,7 +1006,7 @@ source config.env
 !!! tip "验证部署"
     [`gonka` 仓库](https://github.com/gonka-ai/gonka) 提供了一个代理技能 `mlnode-validate`，用于根据特定模型的预计算诚实 PoC 向量验证 ML 节点。使用与您部署的模型匹配的黄金参考；MiniMax M2.7、DeepSeek V4 Flash 和 GLM-5.3-Flash 的参考位于 `main` 上的 [`artifacts`](https://github.com/gonka-ai/gonka/tree/main/mlnode/packages/benchmarks/scripts/poc_validation/artifacts) 目录中。Qwen3-0.6B / Qwen3-235B 的工件为历史版本，**不是**主网模型。请参阅 [验证 ML 节点部署](./mlnode-validation.md)。
 
-### [服务器] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
+### [Server] 预下载模型权重到 Hugging Face 缓存 (HF_HOME)
 推理节点从 Hugging Face 下载模型权重。
 为确保模型权重在部署前就绪，您应在部署前下载它们。
 
@@ -1082,7 +1082,23 @@ docker compose up tmkms node -d --no-deps
 
 ### 完成密钥设置和主机注册
 
-现在我们需要通过创建温密钥、注册主机并授予权限来完成密钥管理设置：
+现在我们需要通过为账户密钥充值、创建温密钥、在链上注册主机并授予权限来完成密钥管理设置：
+
+#### 3.0. [本地机器] 为您的账户密钥充值
+
+从 **v0.2.17** 开始，主机注册（3.2）是由您的账户密钥签名的交易。链仅识别已收到代币的账户，因此未充值的账户密钥无法签署任何内容（`account … not found`）。请在继续前为其充值——相同的余额将用于支付您的操作费用（参见 [为您的账户密钥充值](#fund-account-fees) 了解金额大小）。
+
+在您的**本地机器**上获取地址：
+
+```bash
+./inferenced keys show gonka-account-key -a --keyring-backend file
+```
+
+向该地址发送至少 **10 GNK**（任何钱包或交易所提币；`tx bank send` 来自其他账户需要 `--gas-prices 1ngonka`）。确认已到账：
+
+```bash
+curl -s "http://node2.gonka.ai:8000/v2/accounts/<your-gonka-cold-address>" | jq '.balance, .denom'
+```
 
 #### 3.1. [服务器] 创建ML操作密钥
 
@@ -1093,7 +1109,7 @@ docker compose up tmkms node -d --no-deps
     - 可随时由账户密钥轮换或吊销
     - 需要持续可用，除非必要，请勿删除或轮换。
 
-使用 `file` 密钥环后端在 `api` 容器内创建温密钥（程序访问所必需）。密钥将存储在映射到容器 `/root/.inference` 的持久卷中：
+使用 `file` 密钥环后端在 `api` 容器内创建 ML 操作密钥（程序化访问必需）。密钥将存储在映射到容器 `/root/.inference` 的持久卷中：
 ```bash
 docker compose run --rm --no-deps -it api /bin/sh
 ```
@@ -1126,10 +1142,12 @@ again plastic athlete arrow first measure danger drastic wolf coyote work memory
 ```
 
 
-#### 3.2. [服务器] 注册主机
+#### 3.2. 链上注册主机（账户密钥）
 
 在同一容器内注册主机——这将在链上将您的URL、账户密钥和共识密钥（自动获取）关联起来：
 
+```text
+server returned status 410: {"error":"deprecated","message":"POST /v1/participants is deprecated; fund your account and register on-chain with MsgSubmitNewParticipant"}
 ```
 inferenced register-new-participant \
     $DAPI_API__PUBLIC_URL \
@@ -1187,7 +1205,19 @@ Account balance: 0
 
     `<node-url>` — 网络上任何已运行的节点（例如 `http://node2.gonka.ai:8000`）。不要使用您自己的节点 URL — 此步骤时它尚未完全启动。
 
-如果您使用自定义 `--keyring-dir` 创建了账户密钥，请在命令中添加 `--keyring-dir <path>`。
+```bash
+./inferenced tx inference submit-new-participant \
+    <PUBLIC_URL> \
+    --validator-key <CONSENSUS_KEY> \
+    --keyring-backend file \
+    --from gonka-account-key \
+    --timeout-duration 1m \
+    --unordered \
+    --gas auto --gas-adjustment 1.5 \
+    --gas-prices 1ngonka \
+    --node <node-url>/chain-rpc/ \
+    --chain-id gonka-mainnet
+```
 
 该命令将提示 `confirm transaction before signing and broadcasting [y/N]:` — 输入 `y` 继续。
 
@@ -1196,10 +1226,12 @@ Account balance: 0
 !!! note "每个节点的账户密钥配置"
     为每个网络节点生成唯一的 `ACCOUNT_PUBKEY`，以确保主机之间的正确隔离。
 
-    然后我们可以退出容器：
 ```bash
-exit
+curl -s "http://node2.gonka.ai:8000/v2/participants/<your-gonka-cold-address>" | jq '.participant | {address, inference_url, status}'
 ```
+
+!!! note "每个节点的账户密钥配置"
+    为每个网络节点生成唯一的 `ACCOUNT_PUBKEY`，以确保主机之间的正确隔离。
 
 
 #### 3.3. [本地机器] 为 ML 运营密钥授予权限
@@ -1352,7 +1384,7 @@ http://node2.gonka.ai:8000/v1/epochs/current/participants
 http://node2.gonka.ai:8000/dashboard/gonka/validator
 ```
 
-节点运行后，通过代理检查您的节点状态。
+节点运行后，通过代理检查节点状态。
 ```bash
 curl http://<PUBLIC_IP>:8000/chain-rpc/status
 ```
@@ -1369,7 +1401,7 @@ curl http://node2.gonka.ai:8000/chain-rpc/status
 
 ## 为您的账户密钥（交易费用）充值 {#fund-account-fees}
 
-**重要：费用从您的冷钱包支付。请在安全的本地机器上执行转账和收费交易。**
+**重要：费用由您的冷钱包支付。请在安全的本地机器上执行转账和付费交易。**
 
 从升级**v0.2.16**开始，Gonka对一组定义的主机交易收取链上费用。仅注册不足以加入计算证明或一个周期：您的冷账户必须持有足够的流动GNK余额，以便这些消息能被包含在链上。
 
@@ -1381,10 +1413,10 @@ curl http://node2.gonka.ai:8000/chain-rpc/status
 |---------|----------------|
 | `MsgPoCV2StoreCommit` | 在计算证明期间提交PoC v2提交 |
 | `MsgSubmitHardwareDiff` | 报告硬件/ML节点变更 |
-| `MsgDeclarePoCIntent` | 在引导窗口中声明模型意向 |
+| `MsgDeclarePoCIntent` | 在引导窗口期间声明模型意向 |
 | `MsgSetPoCDelegation` | 将PoC验证权重委托给其他参与者 |
 | `MsgRefusePoCDelegation` | 明确拒绝某个模型的PoC委托 |
-| `MsgDepositCollateral` | 存入抵押品（本节的后续步骤） |
+| `MsgDepositCollateral` | 存入抵押品（本节后续步骤） |
 | `MsgWithdrawCollateral` | 在解绑期后提取抵押品 |
 
 其他协议职责流量（例如常规推理、PoC验证、种子提交、奖励申领和BLS）保持免费。银行转账、authz授权和feegrant撤销/授权属于`cosmos`组，每gas收费1 ngonka。治理投票保持免费。始终使用`ngonka`币种进行余额和费用操作。
@@ -1400,7 +1432,7 @@ curl -s http://node2.gonka.ai:8000/chain-api/productscience/inference/inference/
   | jq '.params.fee_params | {enabled_fee_groups, groups: [.groups[] | {name, min_gas_price}]}'
 ```
 
-在主网上，`enabled_fee_groups` 为 `epoch` 和 `cosmos`，每单位气体费用为 1 ngonka。未列在该列表中的组免费。
+在主网上，`enabled_fee_groups` 在 v0.2.16 及之前版本为 `epoch` 和 `cosmos`。**v0.2.17** 增加了 `wasm`、`ibc`、`onboarding`、`devshard` 和 `vesting`。对于 `epoch`、`cosmos`、`onboarding` 和 `devshard`，价格为每 gas 1 ngonka；对于 `vesting` 为 100；对于 `wasm` 和 `ibc` 为 1,000。`onboarding` 涵盖 `MsgSubmitNewParticipant`（创建时一次性 500,000 gas）。未列在该列表中的组别免费。
 
 在您的**本地机器**上获取您的冷账户地址：
 
@@ -1438,7 +1470,7 @@ curl -s http://127.0.0.1:9200/admin/v1/epoch-fee-budget | jq
 }
 ```
 
-**如何阅读它：**
+**如何阅读：**
 
 - **`budget_balance`** —— 仅针对**此周期**估算所需的 **ngonka** 数量（主要 PoC、可能的确认 PoC 和硬件差异费用）。这是一个包含余量的上限值，而非精确账单。
 - **`spendable_balance`** —— 节点当前实际可用于支付费用的金额：冷账户的流动余额，**受 ML 操作密钥剩余 feegrant 额度的限制**。
@@ -1454,7 +1486,7 @@ curl -s "http://127.0.0.1:9200/admin/v1/epoch-fee-budget?count=100" | jq
 
 此检查**不包含**上述表格中的抵押品或一次性设置消息 —— 仅针对当前周期的重复性 PoC/硬件流量。
 
-### 为多个周期做计划
+### 为多个周期做规划
 
 该端点一次仅估算**一个周期**。费用随交易到账而支出；未使用的 GNK 保留在您的冷账户中，未使用的 feegrant 余量保留在授权额度中，直至耗尽。
 
@@ -1655,7 +1687,7 @@ MODEL="deepseek-ai/DeepSeek-V4-Flash-0731"
 
 ### 如何停止您的节点
 
-检查您当前所处的纪元。打开URL：[http://node1.gonka.ai:8000/api/v1/epochs/latest](http://node1.gonka.ai:8000/api/v1/epochs/latest)（您也可以使用任何其他活跃参与者的URL）。
+检查您当前所处的周期。打开URL：[http://node1.gonka.ai:8000/api/v1/epochs/latest](http://node1.gonka.ai:8000/api/v1/epochs/latest)（您可使用任何其他活跃参与者的URL）。
 
 在响应中查找：
 ```
@@ -1714,7 +1746,7 @@ Output:
 
 验证移除和权重。如果您禁用了所有节点，则您的参与者应不再出现在活跃参与者列表中。若您仍能看到自己的参与者，说明网络仍期望您参与该纪元，若此时您继续禁用节点，可能会错过推理，从而影响您的声誉。
 
-确保您位于`gonka/deploy/join`文件夹中。要停止所有运行的容器：
+请确保您位于 `gonka/deploy/join` 文件夹中。要停止所有正在运行的容器：
 ```
 docker compose -f docker-compose.yml -f docker-compose.mlnode.yml down
 ```
@@ -1729,12 +1761,12 @@ docker compose -f docker-compose.yml -f docker-compose.mlnode.yml down
 rm -rf .inference .dapi .tmkms
 ```
 
-2. （可选）清除模型权重缓存：
+2. (可选) 清除模型权重缓存：
 ```bash
 rm -rf $HF_HOME
 ```
 
 !!! note 
-    删除 `$HF_HOME` 将需要从 Hugging Face 重新下载大型模型文件或重新挂载 NFS 缓存。
+    删除 `$HF_HOME` 将需要从 Hugging Face 重新下载大型模型文件，或重新挂载 NFS 缓存。
 
     **需要帮助？** 请访问 [常见问题页面](https://gonka.ai/FAQ/) 查找答案，或加入 [Discord 服务器](https://discord.gg/REcpeYc7P7) 获取一般问题、技术问题或安全问题的帮助。

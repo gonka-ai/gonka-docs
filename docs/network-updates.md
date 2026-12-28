@@ -8,6 +8,45 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 28, 2026
+
+**Decode PoC: voting is open**
+
+[Proposal 127, Activate Decode PoC](https://node3.gonka.ai/dashboard/gonka/gov/127)
+
+Proposal 127 makes Decode PoC the main scheme for both regular PoC and Confirmation PoC. It also sets the weight multiplier to 1.2 for all models.
+
+Decode PoC already runs as a trial in the first Confirmation PoC of every epoch, with no effect on weights. If the proposal passes, decode results count toward weight.
+
+**Hosts, two things to do:**
+
+1. Cast your vote (see **How to vote** below). Voting closes December 30, 2026 at 05:06 UTC.
+2. Switch your MLNodes to sigma5 now, so you can use the remaining trials to check that your nodes pass. If the proposal passes, your MLNodes must run an image with Decode PoC support before the first regular PoC after approval.
+    - NVIDIA driver 580 or newer: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5`
+    - NVIDIA driver older than 580: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5-cu12`
+
+**How to vote**
+
+If you do not have direct access to the key that holds voting power, or want another key to vote on your behalf, see [the guide](https://gonka.ai/FAQ/#what-should-i-do-if-i-cannot-vote-because-i-do-not-have-access-to-the-cold-key-or-if-i-want-another-key-to-vote-on-my-behalf) on granting governance voting permission from a cold key to a warm key.
+
+```shell
+# options: yes | no | no_with_veto | abstain
+inferenced tx gov vote 127 yes \
+  --from <COLD_KEY_NAME> \
+  --keyring-backend file \
+  --unordered --timeout-duration=60s \
+  --gas=2000000 --gas-adjustment=5.0 \
+  --node <NODE_URL>/chain-rpc/ \
+  --chain-id gonka-mainnet \
+  --yes
+```
+
+You can change your vote until voting closes, the last one counts.
+
+**Deadlines**
+
+- Voting ends: December 30, 2026 at 05:06 UTC / December 29, 2026 at 9:06 PM PST
+
 ## December 17, 2026
 
 **UPGRADE EXECUTED: v0.2.17 is now live on mainnet**

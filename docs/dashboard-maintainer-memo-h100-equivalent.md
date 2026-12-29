@@ -62,4 +62,14 @@ The total is 2,815.36 H100 equivalents. Display 2,815 H100 in the headline.
 
 ### Decode PoC
 
-Under the v0.2.17 plan, regular PoC stays on Prefill during the Decode confirmation trial. The dashboard switches to matching Decode benchmarks when the epoch’s weights come from regular Decode PoC.
+Use Prefill benchmarks during the v0.2.17 Confirmation PoC trial. Switch to Decode benchmarks when the first epoch with weights from regular Decode PoC becomes effective. Read `recipe.scheme` from `epoch_poc_recipe/{epoch_index}` to select the H100 benchmarks for the effective epoch.
+
+The table uses a 189.35-second PoC window. For GLM, the Decode reference is `(950 ÷ 8) × (189.35 ÷ 60) ≈ 374.76`.
+
+| Model | Reference PoC per H100 |
+| --- | ---: |
+| GLM-5.3-Flash | 374.76 |
+| MiniMax-M2.7 FP8 | 2,051.29 |
+| DeepSeek V4 Flash FP8 | 1,065.09 |
+
+To calculate the reference for an epoch, take `nonces_per_min_8gpu` from the `H100` row for each model, divide by eight, and multiply by the epoch’s expected PoC duration in minutes. [Decode PoC benchmarks](https://github.com/gonka-ai/gonka/blob/44ec61a3f4f0585c4404f02be5c9c92bd2b53184/proposals/multi-model-poc/data/snapshot-2026-12-29/benchmarks_8gpu_decode.csv)

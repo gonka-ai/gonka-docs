@@ -8,6 +8,22 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 30, 2026
+
+**PROPOSAL PASSED: Activate Decode PoC**
+
+[Proposal 127](https://node3.gonka.ai/dashboard/gonka/gov/127) has passed, and decode PoC is now active on the network.
+
+The next PoC will already run on decode, so everyone needs to switch. Please have all your nodes ready by 23:50 UTC on December 30, 2026.
+
+1. Update all your nodes to sigma5.
+    - NVIDIA driver 580 or newer: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5`
+    - Older drivers: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5-cu12`
+2. Check your launch args. The new image alone is not enough: decode does not work with pipeline parallelism. If your node runs with `--pipeline-parallel-size 2` (the old MiniMax "prefill-max" config), the engine will hang and the MLNode will crash as soon as decode PoC starts. Switch to the regular or "decode-max" config before the PoC.
+3. Test your nodes before the PoC: run [validate.py](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/mlnode/packages/benchmarks/scripts/poc_validation/validate.py) `--scheme decode` (`mlnode/packages/benchmarks/scripts/poc_validation`).
+
+Nodes that can't run decode risk getting no weight in the next epoch.
+
 ## December 28, 2026
 
 **Decode PoC: voting is open**

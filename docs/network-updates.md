@@ -8,6 +8,32 @@
    
     This page is not guaranteed to be exhaustive. For the latest information, including governance vote launches and their current status, refer to on-chain data or check available explorers and dashboards.
 
+## December 30, 2026
+
+**PROPOSAL PASSED: Activate Decode PoC**
+
+The on-chain vote for [proposal 127](https://node3.gonka.ai/dashboard/gonka/gov/127) has passed. Decode PoC is now active on the network for both regular PoC and Confirmation PoC, and the weight multiplier is set to 1.2 for all models.
+
+The next PoC (epoch 506, block 7799201, estimated December 31, 2026 at ~00:25 UTC) already runs on decode, so every host needs to switch. Please have all your nodes ready by December 30, 2026 at 23:50 UTC. Nodes that can't run decode risk getting no weight in the next epoch.
+
+**What hosts need to do**
+
+1. Update all your MLNodes to sigma5:
+    - NVIDIA driver 580 or newer: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5`
+    - NVIDIA driver older than 580: `ghcr.io/gonka-ai/mlnode:4.0.0-sigma5-cu12`
+2. Check your launch args. The new image alone is not enough: decode does not work with pipeline parallelism. If your node runs with `--pipeline-parallel-size` greater than 1 (the old MiniMax "prefill-max" configs), the engine hangs and the MLNode crashes as soon as decode PoC starts. Switch to the regular or "decode-max" config before the PoC.
+3. Test your nodes before the PoC with [validate.py](https://github.com/gonka-ai/gonka/blob/f808d831f2d44520f74a4952d7790f5ae259850a/mlnode/packages/benchmarks/scripts/poc_validation/validate.py). Run it from the repository root against an MLNode that already serves the model and is not serving the network:
+
+    ```
+    python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \
+      --mlnode-url http://<mlnode-host>:8080 --model <model-id> \
+      --scheme decode --skip-download --skip-deploy
+    ```
+
+If something doesn't work, ask in Discord `#host-chat` and we'll help.
+
+Final tally: yes 982880, no 0, no_with_veto 0, abstain 0.
+
 ## December 28, 2026
 
 **Decode PoC: voting is open**

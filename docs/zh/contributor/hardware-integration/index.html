@@ -1,0 +1,3945 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn to configure and use Gonka network">
+      
+      
+      
+        <link rel="canonical" href="https://gonka.ai/docs/zh/contributor/hardware-integration/">
+      
+      
+        <link rel="prev" href="../../report-vulnerability/">
+      
+      
+        <link rel="next" href="../model-release-experiments/">
+      
+      
+        
+          <link rel="alternate" href="../../../contributor/hardware-integration/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../../images/01-favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Integrate a new accelerator - </title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CInter:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Inter"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/nft-landing.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-JWVG5X6CY5"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-JWVG5X6CY5",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-JWVG5X6CY5",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+    
+    
+      
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content=" - Integrate a new accelerator">
+    <meta property="og:description" content="Learn to configure and use Gonka network">
+    <meta property="og:url" content="https://gonka.ai/docs/zh/contributor/hardware-integration/">
+    <meta property="og:image" content="">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1080">
+    <meta property="og:image:height" content="568">
+  
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    Gonka–以太坊跨链桥已因一起正在调查的事件暂停。在另行通知前，请勿使用跨链桥，也不要交易 GNK。
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+    
+
+
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="https://gonka.ai/" title="" class="md-header__button md-logo" aria-label="" data-md-component="logo">
+      
+  <img src="../../../images/logos/gonka.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Integrate a new accelerator
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../contributor/hardware-integration/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+
+
+    <div class="md-container" data-md-component="container">
+      
+      
+
+
+        
+          
+        
+      
+
+
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://gonka.ai/" title="" class="md-nav__button md-logo" aria-label="" data-md-component="logo">
+      
+  <img src="../../../images/logos/gonka.svg" alt="logo">
+
+    </a>
+    
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    介绍
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    了解
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    了解
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速上手
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/gateway-developer-quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署自己的网关
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    主机
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    主机
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    入门
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    入门
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速上手
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/hardware-specifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    硬件规格
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/key-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    密钥管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/collateral/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    抵押
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/genesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    创世
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运维
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/mlnode-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML 节点管理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/mlnode-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    验证 ML 节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/multiple-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    多节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/host_info/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编辑主机公开信息
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/network-node-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网络节点 API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/devshard-high-availability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High-availability devshard host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/ddos-protection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DDoS protection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模型与基准测试
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    模型与基准测试
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/multi_model_poc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    多模型 PoC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/minimax-bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-M2.7 引导
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/deepseek-bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeepSeek V4 Flash 引导
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/glm-bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GLM-5.3-Flash bootstrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../host/benchmark-to-choose-optimal-deployment-config-for-llms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署基准测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献者
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    贡献者
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bounty-program/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    悬赏计划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../report-vulnerability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    报告漏洞
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrate a new accelerator
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrate a new accelerator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        背景
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        必须存在的内容
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        开始之前
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        工作流程
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="工作流程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一阶段：主机
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二阶段：设备上的引擎
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三阶段：设备上的概念验证算术
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段4。网络模型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第五阶段：网络模型的原型验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第六阶段：速度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第7阶段。推理验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 8. 服务基准测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-mlnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 9. MLNode 镜像与节点配置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 10. 发布
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-intel-gaudi-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录 A. 实例：Intel Gaudi 2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="附录 A. 实例：Intel Gaudi 2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        代码
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        状态
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        速度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        服务器命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-mlnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录B. 不使用MLNode检查参考
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-release-experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release a new model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    钱包
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    钱包
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wallet/create-account/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    创建 Gonka 账户
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wallet/wallet-and-transfer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    钱包与转账指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wallet/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wallet/pricing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    价格
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    跨链转账
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    跨链转账
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通过看板桥接（UI 指南）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5_2" id="__nav_6_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    以太坊跨链桥
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    以太坊跨链桥
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概述
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/addresses-and-keys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    地址和密钥
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/bridge-epoch-update/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    跨链桥 Epoch 更新
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/register-token/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    注册代币
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/deposit-usdt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    存入 USDT（以太坊 → Gonka）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/withdraw-usdt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    提取 USDT（Gonka → 以太坊）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/deposit-gnk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    存入 GNK（Gonka → 以太坊）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/withdraw-gnk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    提取 GNK（以太坊 → Gonka）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5_3" id="__nav_6_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IBC
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    IBC
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ibc/withdraw-usdt-via-kava/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    通过 Kava 提取 USDT（Gonka → 以太坊）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5_4" id="__nav_6_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者集成
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者集成
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/widget-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    组件集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cross-chain-transfers/ethereum-bridge/tracker-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘与跟踪器集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    治理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    治理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/transactions-and-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交易与治理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/voting-on-proposals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    提案投票
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/creating-proposals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    创建提案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/voting-power-eligibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Voting Power, Eligibility, Delegation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model-licenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模型许可
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-v0.2.17/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard maintainer memo v0.2.17
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-v0.2.16-fee/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard maintainer memo v0.2.16 fee balance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-h100-equivalent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘维护者备忘录 H100等效值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-v0.2.15/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard maintainer memo v0.2.15
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-v0.2.14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboard maintainer memo v0.2.14
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard-maintainer-memo-v0.2.13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    仪表盘维护者备忘录 v0.2.13
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    错误
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    资源
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    资源
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../network-updates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    网络更新
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAQ/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../help/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    获取支持
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bounty-program/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    悬赏计划
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        背景
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        必须存在的内容
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        开始之前
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        工作流程
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="工作流程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一阶段：主机
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二阶段：设备上的引擎
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三阶段：设备上的概念验证算术
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段4。网络模型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第五阶段：网络模型的原型验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第六阶段：速度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第7阶段。推理验证
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 8. 服务基准测试
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-mlnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 9. MLNode 镜像与节点配置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阶段 10. 发布
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-intel-gaudi-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录 A. 实例：Intel Gaudi 2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="附录 A. 实例：Intel Gaudi 2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        代码
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        状态
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        速度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        服务器命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-mlnode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录B. 不使用MLNode检查参考
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<div><h1 id="_1">集成新的加速器</h1>
+<p>本指南适用于尚未被Gonka主机支持的加速器的所有者或供应商。它说明了在具备该硬件的主机加入网络之前必须具备哪些条件、构建的顺序以及如何检查每一步。本指南基于Intel Gaudi 2的集成过程编写，具体示例见<a href="#appendix-a-worked-example-intel-gaudi-2">附录A</a>。</p>
+<p>本指南中的文件路径均位于<a href="https://github.com/gonka-ai/gonka"><code>gonka-ai/gonka</code></a>仓库中，除非另有说明其他仓库。</p>
+<h2 id="_2">背景</h2>
+<p>Gonka是一个由提供LLM推理服务的主机组成的网络。以下三个事实决定了集成方式：</p>
+<ul>
+<li><strong>主机运行MLNode。</strong> MLNode是围绕Gonka对vLLM的分支构建的服务
+(<a href="https://github.com/gonka-ai/vllm"><code>gonka-ai/vllm</code></a>)，并集成了PoC插件 <code>gonka-poc</code>
+  (<a href="https://github.com/gonka-ai/gonka-vllm-plugins"><code>gonka-ai/gonka-vllm-plugins</code></a>)。主机可提供的模型、其固定权重和启动参数均由链上决定。</li>
+<li><strong>主机通过模型本身证明其算力。</strong> 每个周期，每个主机运行一次算力证明（PoC）
+。在解码方案中，一个工作单位，即一个<em>nonce</em>，由256个合成提示词元后接256步模型解码组成；每一步后，隐藏状态被量化为16个点之一，这些点的序列即为产物。其他主机重新计算200个nonce的样本。当验证者与声称的点的差异超过模型容差τ时，该nonce即为<em>不匹配</em>，通过对样本进行二项式检验判断主机是否诚实。主机在网络中的权重随其在PoC窗口内计算的有效nonce数量增长。该方案详见
+  <a href="https://github.com/gonka-ai/gonka/blob/main/docs/gonka_poc_decode.md"><code>docs/gonka_poc_decode.md</code></a>。</li>
+<li><strong>推理服务会被随机抽查。</strong> 另一台主机会用自己的模型重放响应，
+response 的 token 已强制执行。自 devshard v6.1 起，投票由种子采样检查决定，"the
+  tape"：devshard 为每个请求固定采样种子，验证器重新计算该种子的采样噪声，并统计响应的 token 在对数概率加噪声中未胜出的位置数量。此类位置的占比必须低于模型的 <code>flip_rate</code>，且结束响应的 token 单独判断。较早的检查，即存储与重放的对数概率与模型 <code>validation_threshold</code> 的差距，仍保留于 tape 无法判断的场景。参见
+  <a href="https://github.com/gonka-ai/gonka/blob/devshard-0.2.x-v6.1.0/devshard/docs/proposals/tape-validation.md"><code>devshard/docs/proposals/tape-validation.md</code></a>
+  了解 <code>devshard-0.2.x-v6.1.0</code>。</li>
+</ul>
+<p>链不了解硬件。阈值按模型划分，而非按设备划分，nonce 的验证器可在任意硬件上运行。当设备的结果在这些阈值内与 CUDA 一致时，设备即可参与，并根据其计算 nonce 的速度按比例获得奖励。因此，集成是软件和证据：无需为设备添加链参数。</p>
+<p>其中一部分与模型的算术无关。tape 的噪声是 PyTorch 在 CUDA 上为种子请求所生成的：固定布局下来自 Philox4x32-10 生成器的指数值。若某设备的种子采样器使用其他生成器，则其生成的 token 在多个位置会偏离 tape，如同在其他种子下生成的响应一样，会因正确模型而检查失败。在此类设备上，采样器必须自行计算该流。</p>
+<h2 id="_3">必须存在的内容</h2>
+<ol>
+<li>vLLM 分支使用该模型的发布参数在设备上提供网络模型服务。</li>
+<li>在设备上计算的 Decode PoC 工件被 CUDA 验证器接受，且设备接受
+在链的 τ 下由 CUDA 计算的工件。</li>
+<li>在设备上提供的推理通过 devshard v6.1 在 CUDA 验证器上的种子采样检查，
+且设备提供验证 CUDA 主机的重放。</li>
+<li>测得的吞吐量：每分钟 nonce 数和每秒 token 数，以及产生它们的设置。</li>
+<li>一个MLNode镜像和设备的节点配置。</li>
+</ol>
+<h2 id="_4">开始之前</h2>
+<ul>
+<li><strong>设备。</strong> 它必须可从PyTorch访问，并且一个vLLM实例使用的设备组必须
+持有一个网络模型。DeepSeek-V4-Flash-0731的FP8格式是一个156 GB的检查点，其发布配置支持
+  400 000个token的上下文（<code>deploy/join/node-config-deepseekv4flash0731-*.json</code>）。</li>
+<li><strong>工作。</strong> 这是Python和PyTorch中的引擎工作，而非配置。对于Gaudi 2，大约是2 400
+vLLM 分支中的 12 个文件包含 12 行代码（一个设备工作进程、一个注意力后端、一个设备变体模型）以及插件中的 10 个文件包含 500 行代码。</li>
+<li><strong>版本。</strong> 基于当前 MLNode 镜像使用的版本构建，而非最新分支：
+<code>mlnode/packages/api/Dockerfile</code> 在发布分支上将叉构建命名为 <code>VLLM_BASE_IMAGE</code>，并将
+  插件命名为 <code>GONKA_POC_REF</code>。</li>
+<li><strong>CUDA 端。</strong> 运行 <code>Qwen/Qwen3-0.6B</code> 的任意单个 CUDA GPU 足以完成第 2 和第 3 阶段。对于
+网络模型，PoC 参考已提交至 <code>gonka-ai/gonka</code>，因此第 5 阶段无需 CUDA 服务器。第 7
+  阶段需要一个提供网络模型的 CUDA 主机；如果没有，请与维护者协调。</li>
+<li><strong>在哪里提问。</strong> 在投入移植工作之前，请在 <code>gonka-ai/gonka</code> 中打开一个 GitHub 讨论
+(<a href="https://github.com/gonka-ai/gonka/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>).</li>
+</ul>
+<h2 id="_5">工作流程</h2>
+<p>每个阶段都以一个不依赖于下一阶段的检查结束。在继续之前完成检查：否则后续的失败将无法区分是设备、引擎、模型移植还是 PoC 的问题。</p>
+<h3 id="_6">第一阶段：主机</h3>
+<p>通过厂商支持的路径安装厂商的驱动程序、容器运行时和 PyTorch 容器。
+在节点上下载模型权重，并根据 Hugging Face 列表通过 sha256 校验每个文件；部分写入的分片会加载并产生看似合理的垃圾数据。使用厂商自己的服务栈在小型模型上运行一次：这能展示平台的能力，并帮助判断后续的慢速步骤是否由你引起。</p>
+<p>检查：厂商栈在 <code>Qwen/Qwen3-0.6B</code> 上响应聊天请求。</p>
+<h3 id="_7">第二阶段：设备上的引擎</h3>
+<p>将分支的默认模型运行器移植到设备上。不要从厂商的运行器开始：PoC 插件和推理验证钩子都接入默认运行器，若改用其他运行器则需重新移植。</p>
+<ul>
+<li>一个选择设备并弥补设备缺失功能（CUDA 图、Triton 内核）的工作类
+CUDA 流和事件）。</li>
+<li>一个基于引擎的分页 KV 缓存的纯 PyTorch 注意力后端，所有索引均在
+设备上构建，步骤内无任何数据读回主机。</li>
+<li>使用设备自身的通信后端实现张量并行。</li>
+<li>如果设备仅针对固定形状编译图，请将每一步填充为少数几种尺寸之一。</li>
+</ul>
+<div class="highlight"><pre><span></span><code># in a checkout of the fork, inside the vendor's PyTorch container; builds no CUDA extension
+VLLM_TARGET_DEVICE=empty pip install --no-build-isolation -e .
+python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3-0.6B \
+  --worker-cls &lt;your worker class&gt; --enforce-eager
+</code></pre></div>
+<p>检查：聊天请求通过标准运行器响应，张量并行度为 2 时的贪婪输出等于并行度为 1 时的输出。将几个贪婪输出与 CUDA GPU 进行比较。</p>
+<h3 id="_8">第三阶段：设备上的概念验证算术</h3>
+<p>该概念验证通过整数哈希从种子推导出每层的反射、专家路由和坐标选择，并依赖 CUDA 的一些行为。每个主机必须推导出相同的值，因此在运行概念验证前需探测设备：</p>
+<table>
+<thead>
+<tr>
+<th>探测</th>
+<th>为何重要</th>
+<th>在 Gaudi 2 上发现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整数宽度和溢出</td>
+<td>种子是作为 uint32 值存储在 int64 张量中的 murmur3 哈希。</td>
+<td>int64 以 32 位有符号方式计算，加法会饱和：每个哈希均不同。</td>
+</tr>
+<tr>
+<td><code>torch.topk(sorted=False)</code> 返回的顺序</td>
+<td>坐标选择使用该顺序。网络的顺序是 CUDA 的：按升序索引的前 k − 1 个最佳值，然后是第 k 个。</td>
+<td>不同的顺序。</td>
+</tr>
+<tr>
+<td>类型转换和编译算术的舍入</td>
+<td>量化激活必须逐位匹配参考值。</td>
+<td>转换为 FP8 时，对中间值向远离零的方向舍入；同一公式的两个图可能在最后一位上不同。</td>
+</tr>
+<tr>
+<td>缺少的操作和数据类型</td>
+<td>它们在远离调用的地方表现为错误。</td>
+<td>没有 bool <code>index_fill_</code>，没有 int64 <code>gather</code>，没有 uint64 张量。</td>
+</tr>
+<tr>
+<td>种子采样器背后的生成器</td>
+<td>推理验证会根据固定种子重新计算 CUDA 的 Philox 噪声（第 7 阶段）。</td>
+<td>另一个流：在与 CUDA 匹配的种子下未采样任何标记。</td>
+</tr>
+<tr>
+<td>图编译器接受的形状</td>
+<td>在动态图和填充之间做出选择。</td>
+<td>仅支持固定形状。</td>
+</tr>
+</tbody>
+</table>
+<p>在独立模块中修复插件内部的探针发现的问题，这些模块不修改参考代码，并在服务器启动时与 CPU 进行自我验证。然后安装插件并使用它启动服务器：</p>
+<div class="highlight"><pre><span></span><code>pip install --no-deps -e .                         # in a checkout of the plugin
+python -m vllm.entrypoints.openai.api_server ... \
+  --worker-extension-cls gonka_poc.worker.PoCWorkerExtension --scheduling-policy priority
+</code></pre></div>
+<p>检查：在<code>Qwen/Qwen3-0.6B</code>上，设备验证了在CUDA GPU上计算的32个随机数，且CUDA GPU验证了在设备上计算的32个随机数，无任何不匹配。<a href="#appendix-b-checking-a-reference-without-mlnode">附录B</a>显示了请求。</p>
+<h3 id="4">阶段4。网络模型</h3>
+<ul>
+<li>以纯PyTorch编写模型的参考数学公式，并在CPU上与参考实现逐元素验证
+检查点的实现，逐元素验证量化器。</li>
+<li>将繁重部分替换为设备原生支持的功能，并对剩余的单个操作进行编译
+在设备上开销很大。</li>
+<li>将 KV 缓存保留在引擎的块管理器中，以确保前缀缓存正常工作。</li>
+<li>在梯级中逐级验证：设备上的每个操作与 CPU 对比；
+每个编译的图与它所编译的函数对比；引擎与参考在
+ 提示上的对比；缓存的重复和前缀共享提示。</li>
+</ul>
+<p>检查：参考提示通过引擎返回参考令牌，使用张量并行性和
+ 发布配置的参数。</p>
+<h3 id="_9">第五阶段：网络模型的原型验证</h3>
+<p>在设备上验证模型的已提交解码参考：在CUDA上计算了200个nonce
+(<code>mlnode/packages/benchmarks/scripts/poc_validation/artifacts/&lt;model&gt;-decode.json</code>)。
+计算模型在链的τ处的不匹配数（<code>decodePoCTemplates</code>在
+<code>inference-chain/app/upgrades/v0_2_17/poc_decode.go</code>中），而不仅限于参考中存储的容差。
+使用200个nonce时，测试报告了31个不匹配的欺诈行为；诚实的设备应远低于此数值。</p>
+<p>检查：参考通过。保留完整响应；阶段6将在每次更改后重复此检查。</p>
+<h3 id="_10">第六阶段：速度</h3>
+<p>设备上的主机通过每分钟的nonce数量获得收益，因此在更改任何内容之前进行测量：</p>
+<ul>
+<li>每个引擎步骤的时间及其包含的行数——一个PoC轮次包括预填充阶段
+后跟解码步骤，且它们的成本无关；</li>
+<li>通过在热服务器上关闭各部分，统计每个步骤各部分的占比；</li>
+<li>在真实尺寸下单独在单个设备上运行每个编译图，以比较重写效果。</li>
+</ul>
+<p>然后按规模顺序依次调整参数，并在每次调整后重复阶段5：将解码批次增加到KV缓存所能容纳的大小、每步的提示词数量、保持结果逐位一致的慢速图重写，以及从主机移至设备的派生计算。从热服务器读取速率；在首次使用时编译图的设备上，前几轮会较慢。</p>
+<p>检查：第5阶段通过最终构建；速率使用产生它们的设置进行记录。</p>
+<h3 id="7">第7阶段。推理验证</h3>
+<p>该检查由devshard执行，并在验证器上运行；<code>devshard/docs/proposals/tape-validation.md</code>描述了它并列出了每个模型测量的诚实份额。设备在双方均参与。</p>
+<p>作为执行者，设备必须在CUDA的噪声上采样一个带种子的请求：</p>
+<ul>
+<li>vLLM采样一个请求，该请求在每个指数抽样上将<code>seed</code>作为概率的最大值
+token. 使设备上的采样器按照磁带文档提供的布局，从 Philox4x32-10 流中提取这些采样，而不是使用设备自身的生成器。</li>
+<li>首先在小模型上进行比较：在多个请求中，每次生成一个 token（<code>max_tokens</code> 1），使用相同的提示词
+和种子，温度为 1，设备和 CUDA GPU 在几乎每次请求中返回相同的 token。较长的响应在首次接近平局时开始分叉，因此由磁带进行比较，而非逐 token 比较。</li>
+</ul>
+<p>作为验证器，设备仅提供带有强制 token 的重放以及响应 token 和前五个最可能 token 的处理后对数概率；devshard 计算噪声。</p>
+<p>然后统计网络模型上的翻转次数，双向统计：设备上提供并在 CUDA 上重放的答案，以及 CUDA 上提供并在设备上重放的答案。当答案的 token 不是重放返回的候选集中对数概率加噪声后的最高分时，该位置即为一次翻转；衡量标准是翻转位置的数量。对于答案结尾，记录真实结束 token 落后于该位置最高分 token 的距离。devshard 从存储的答案及其重放（<code>TapeOfReplay</code> 在 <code>common/validation/tape.go</code> 中）计算这两项，并将其作为 <code>steps</code>、<code>count</code>、<code>end</code> 和 <code>end_gap</code> 写入其 <code>tape validation</code> 日志行。覆盖磁带文档涵盖的内容：温度 0 到 1、top-p 和 top-k、工具调用、<code>json_object</code>、推理关闭、长答案和长提示。</p>
+<p>早期的比较可以在不使用 devshard 的情况下运行，适用于磁带不进行判断的情况：</p>
+<div class="highlight"><pre><span></span><code>python3 mlnode/packages/benchmarks/scripts/inference_validation/inference.py \
+  --exp-name device_to_cuda --url http://&lt;device host&gt;:&lt;port&gt;
+python3 mlnode/packages/benchmarks/scripts/inference_validation/validation.py \
+  --inference-artifact &lt;experiment dir&gt;/inference_results.jsonl --validation-url http://&lt;cuda host&gt;:&lt;port&gt;
+</code></pre></div>
+<p>检查：在两个方向上，翻转的比例均在磁带文档为模型提供的诚实范围内，且在其 <code>flip_rate</code> 下，真实结束标记位于 <code>end_gap_limit</code> 内，之前的比较始终高于 <code>validation_threshold</code>。</p>
+<h3 id="8">阶段 8. 服务基准测试</h3>
+<p>在多种并发度下测量每秒输出标记数、首标记延迟，以及具有长共享前缀的负载，使用发布配置文件的上下文长度。记录每个请求持有的 KV 缓存大小：它可能在计算能力之前限制并发量。</p>
+<h3 id="9-mlnode">阶段 9. MLNode 镜像与节点配置</h3>
+<ul>
+<li>基于供应商基础镜像的 MLNode 镜像，包含指定提交的分叉和插件，遵循
+<code>mlnode/packages/api/Dockerfile</code>。</li>
+<li><code>deploy/join/node-config-&lt;model&gt;-&lt;device&gt;.json</code> 使用阶段 6 的设置。</li>
+<li>驱动程序和供应商软件版本、冷启动时间。</li>
+<li>通过 MLNode 的端到端检查，<code>skills/mlnode-validate</code>：</li>
+</ul>
+<div class="highlight"><pre><span></span><code>python3 mlnode/packages/benchmarks/scripts/poc_validation/validate.py \
+  --mlnode-url http://&lt;mlnode&gt;:8080 --model &lt;model id&gt; --scheme decode
+</code></pre></div>
+<ul>
+<li>镜像上的生命周期：推理、PoC、停止、推理，连续两次；在聊天负载下进行 PoC；一次重启。</li>
+</ul>
+<h3 id="10">阶段 10. 发布</h3>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>负责人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>将设备分支变基到当前发布版本；重复阶段 5 和 7。</td>
+<td>集成者</td>
+</tr>
+<tr>
+<td>向分叉和插件提交拉取请求，优先提交不依赖模型的部分。</td>
+<td>集成者；维护者审核</td>
+</tr>
+<tr>
+<td>向 <code>gonka-ai/gonka</code> 提交拉取请求：节点配置、镜像，以及阶段 5 至 9 的证据，格式为 <a href="https://github.com/gonka-ai/gonka/blob/main/docs/release-candidate-gpu-profile.md"><code>release-candidate-gpu-profile.md</code></a>。</td>
+<td>集成者；维护者审核</td>
+</tr>
+<tr>
+<td>构建并发布 MLNode 镜像。</td>
+<td>维护者</td>
+</tr>
+<tr>
+<td>在测试网络上进行完整一轮，设备主机与 CUDA 主机并行运行。</td>
+<td>维护者与集成者</td>
+</tr>
+</tbody>
+</table>
+<p>设备无需治理投票。其每 8 台设备的吞吐量可与 GPU 类别一同列在 <a href="https://github.com/gonka-ai/gonka/blob/main/proposals/multi-model-poc/dynamic-coeff-init.md"><code>proposals/multi-model-poc/dynamic-coeff-init.md</code></a> 中；是否纳入模型系数属于治理决策。新模型所需的实验见 <a href="../model-release-experiments/">在链上发布模型</a>。</p>
+<h2 id="a-intel-gaudi-2">附录 A. 实例：Intel Gaudi 2</h2>
+<p>Intel Gaudi 2（HL-225，96 GB，每服务器 8 张卡），Intel Gaudi 软件 1.24.2，仅用于设备注册的 <code>vllm-gaudi</code> 平台插件 0.30.0。模型：DeepSeek-V4-Flash-0731 FP8，张量并行度为 4，每服务器两个实例。</p>
+<h3 id="_11">代码</h3>
+<p>这些分支均未合并，也尚未提交拉取请求。它们从分叉的 <code>release/v0.30-decode-int</code> 在 <code>92aa868134</code> 处分叉，从插件的 <code>decode/vlm030</code> 在 <code>gonka-poc</code> 0.2.1 处分叉。</p>
+<table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>分支</th>
+<th>头部</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gonka-ai/vllm</code></td>
+<td><a href="https://github.com/gonka-ai/vllm/tree/feat/gaudi2"><code>feat/gaudi2</code></a></td>
+<td><code>0c991914e0</code></td>
+<td>阶段 2：<code>vllm/v1/worker/hpu_torch_worker.py</code>，<code>vllm/v1/attention/backends/torch_paged_attn.py</code>，张量并行，批处理桶。</td>
+</tr>
+<tr>
+<td><code>gonka-ai/vllm</code></td>
+<td><a href="https://github.com/gonka-ai/vllm/tree/feat/gaudi2-deepseek"><code>feat/gaudi2-deepseek</code></a></td>
+<td><code>0e4cdf7ee0</code></td>
+<td>阶段 4 和 6：<code>vllm/models/deepseek_v4/hpu/</code>。用于运行的分支。</td>
+</tr>
+<tr>
+<td><code>gonka-ai/vllm</code></td>
+<td><a href="https://github.com/gonka-ai/vllm/tree/feat/gaudi2-deepseek-async"><code>feat/gaudi2-deepseek-async</code></a></td>
+<td><code>7a21d1d118</code></td>
+<td>设备上的异步调度。它可行，但 PoC 轮次在启用后更慢，因此不包含在运行分支中。</td>
+</tr>
+<tr>
+<td><code>gonka-ai/gonka-vllm-plugins</code></td>
+<td><a href="https://github.com/gonka-ai/gonka-vllm-plugins/tree/feat/gaudi2"><code>feat/gaudi2</code></a></td>
+<td><code>86107fd</code></td>
+<td>阶段 3：<code>host_random.py</code>，<code>int32_random.py</code>。</td>
+</tr>
+<tr>
+<td><code>gonka-ai/gonka-vllm-plugins</code></td>
+<td><a href="https://github.com/gonka-ai/gonka-vllm-plugins/tree/feat/gaudi2-deepseek"><code>feat/gaudi2-deepseek</code></a></td>
+<td><code>88b8594</code></td>
+<td>在 <code>feat/gaudi2</code> 基础上的第5和第6阶段。用于运行的分支。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_12">状态</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3</td>
+<td>完成。Qwen3-0.6B：张量并行度2等于1；在CUDA GPU上双向验证了32个nonce，无任何不匹配。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>使用16384个token的上下文完成：参考提示返回了全部17/17个参考token。400000个token的上下文和发布配置的解析器参数未被测试。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>完成。解码参考，200个nonce：0个超过参考的容忍阈值0.05；5个超过链的τ阈值0.027（来自31个欺诈）。6.8–7.0%的步骤存在差异；每个nonce的最大偏差：中位数0.013，最大值0.038–0.046。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>完成。每个4卡实例每分钟225–228个nonce。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>未开始。该卡的生成器产生与CUDA不同的流，因此受种子控制的采样器必须自行计算Philox采样后，检查才能通过。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>仅在第6阶段前测量：512个并发请求下，每卡每秒输出207.7个token；在具有长共享前缀的负载下为24.7–34.8。</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td>未开始。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_13">速度</h3>
+<table>
+<thead>
+<tr>
+<th>杠杆</th>
+<th>每4卡每分钟nonce数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起点，解码批次256</td>
+<td>87</td>
+</tr>
+<tr>
+<td>解码批次1024，KV缓存限制</td>
+<td>173</td>
+</tr>
+<tr>
+<td>激活舍入和RoPE的逐位精确重写</td>
+<td>198</td>
+</tr>
+<tr>
+<td>每步16384个提示token而非4096</td>
+<td>225–228</td>
+</tr>
+</tbody>
+</table>
+<p>解码步骤的一半是厂商的MoE内核，其耗时取决于所触及的专家数量，而非行数，因此批次是最大的杠杆。作为对比，相同模型在CUDA上的发布配置见<a href="https://github.com/gonka-ai/gonka/blob/main/docs/release-candidate-gpu-profile.md"><code>release-candidate-gpu-profile.md</code></a>。这些测量值来自测试服务器，非准入限制或校准权重。</p>
+<h3 id="_14">服务器命令</h3>
+<div class="highlight"><pre><span></span><code>VLLM_SKIP_WARMUP=true GONKA_POC_FUSED=0 OMP_NUM_THREADS=8 PT_HPU_ENABLE_EAGER_CACHE=true \
+python -m vllm.entrypoints.openai.api_server \
+  --model &lt;path to DeepSeek-V4-Flash-0731&gt; --served-model-name deepseek \
+  --worker-cls vllm.v1.worker.hpu_torch_worker.HPUTorchWorker --enforce-eager --no-async-scheduling \
+  --tensor-parallel-size 4 --gpu-memory-utilization 0.9 --block-size 256 --max-model-len 16384 \
+  --max-num-seqs 1024 --max-num-batched-tokens 16384 \
+  --worker-extension-cls gonka_poc.worker.PoCWorkerExtension --scheduling-policy priority
+</code></pre></div>
+<h2 id="b-mlnode">附录B. 不使用MLNode检查参考</h2>
+<p>在设备的MLNode镜像可用前，将参考发送至vLLM服务器的PoC路由。这是<code>validate.py</code>通过MLNode发出的请求。</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+<span class="n">url</span><span class="p">,</span> <span class="n">served_model</span><span class="p">,</span> <span class="n">reference</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">3</span><span class="p">]))</span>
+<span class="n">entries</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s2">"artifacts"</span><span class="p">][:</span><span class="mi">200</span><span class="p">]</span>
+<span class="n">artifacts</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"nonce"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"nonce"</span><span class="p">]),</span> <span class="s2">"vector_b64"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+              <span class="s2">"k_points_steps"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="s2">"k_points"</span><span class="p">]]}</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">]</span>
+<span class="n">body</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"block_hash"</span><span class="p">:</span> <span class="n">reference</span><span class="p">[</span><span class="s2">"block_hash"</span><span class="p">],</span> <span class="s2">"block_height"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"block_height"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)),</span>
+    <span class="s2">"public_key"</span><span class="p">:</span> <span class="n">reference</span><span class="p">[</span><span class="s2">"public_key"</span><span class="p">],</span>
+    <span class="s2">"node_id"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"node_id"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="s2">"node_count"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"node_count"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+    <span class="s2">"nonces"</span><span class="p">:</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="s2">"nonce"</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">artifacts</span><span class="p">],</span> <span class="s2">"batch_size"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"wait"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">served_model</span><span class="p">,</span> <span class="s2">"seq_len"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="p">[</span><span class="s2">"seq_len"</span><span class="p">]),</span> <span class="s2">"k_dim"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="p">[</span><span class="s2">"k_dim"</span><span class="p">]),</span>
+               <span class="s2">"decode"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reference</span><span class="p">[</span><span class="s2">"max_tokens"</span><span class="p">])},</span>
+    <span class="s2">"validation"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"artifacts"</span><span class="p">:</span> <span class="n">artifacts</span><span class="p">},</span>
+    <span class="c1"># the chain's tau for the model and the chain's significance level</span>
+    <span class="s2">"stat_test"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">reference</span><span class="p">[</span><span class="s2">"stat_test"</span><span class="p">],</span> <span class="n">dist_threshold</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">4</span><span class="p">]),</span> <span class="n">fraud_threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span> <span class="o">+</span> <span class="s2">"/api/v1/pow/generate"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
+                                 <span class="p">{</span><span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">})</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">7200</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"n_total"</span><span class="p">,</span> <span class="s2">"n_mismatch"</span><span class="p">,</span> <span class="s2">"p_value"</span><span class="p">,</span> <span class="s2">"fraud_detected"</span><span class="p">)})</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>python3 check_reference.py http://127.0.0.1:8000 deepseek deepseek-ai-deepseek-v4-flash-0731-decode.json 0.027
+</code></pre></div>
+<p>要计算nonce而非验证它们，请发送相同的请求体，但去掉<code>validation</code>和<code>stat_test</code>；响应将包含生成的工件。</p></div>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "content.code.annotate", "content.code.copy", "navigation.indexes", "navigation.tracking", "search.suggest"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../assets/javascripts/links.js"></script>
+      
+        <script src="../../../assets/javascripts/quickstart-configurator.js"></script>
+      
+    
+  </body>
+</html>
